@@ -118,7 +118,7 @@ export const tecladosSintetizadores: Product[] = [
     tags: ["piano digital", "casio", "88 teclas", "portátil", "oferta"],
     createdAt: "2026-04-20T15:00:00.000Z",
   }),
-  defineProduct({
+  defineProduct({ 
     id: MODEL_D,
     slug: "behringer-model-d",
     sku: "BEH-MODELD",
