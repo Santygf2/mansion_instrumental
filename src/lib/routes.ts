@@ -8,6 +8,7 @@ export interface StoreRoutes {
   track: string;
   wishlist: string;
   compare: string;
+  admin: string;
   search: (query: string) => string;
   category: (slug: CategorySlug) => string;
   subcategory: (categorySlug: CategorySlug, subcategorySlug: string) => string;
@@ -25,6 +26,7 @@ export const routes: StoreRoutes = {
   track: "/rastreo",
   wishlist: "/favoritos",
   compare: "/comparar",
+  admin: "/admin",
   search: (query) => `/catalogo?q=${encodeURIComponent(query)}`,
   category: (slug) => `/catalogo/${encodeURIComponent(slug)}`,
   subcategory: (categorySlug, subcategorySlug) =>

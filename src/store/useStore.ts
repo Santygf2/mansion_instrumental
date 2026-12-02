@@ -86,6 +86,10 @@ export interface StoreActions {
     to: OrderStatus,
     tracking?: { carrier: string; trackingNumber: string },
   ): Result<Order>;
+  setTicketStatus(
+    ticketId: string,
+    status: WarrantyTicket["status"],
+  ): Result<WarrantyTicket>;
   markNotificationRead(notificationId: string): Result;
   resetDemoData(): Result;
 }
@@ -107,6 +111,13 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   SHIPPED: "enviada",
   DELIVERED: "entregada",
 };
+
+const TICKET_STATUSES: WarrantyTicket["status"][] = [
+  "OPEN",
+  "IN_REVIEW",
+  "RESOLVED",
+  "REJECTED",
+];
 
 function createActions(
   getState: () => StoreState,
@@ -505,6 +516,21 @@ function createActions(
         read: false,
       };
       dispatch({ type: "ADMIN_ORDER_SET_STATUS", order: updated, notification });
+      return success(updated);
+    },
+
+    setTicketStatus(ticketId, status) {
+      const state = getState();
+      const ticket = state.warrantyTickets.find(
+        (candidate) => candidate.id === ticketId,
+      );
+      if (!ticket) return fail("Ticket no encontrado.");
+      if (!TICKET_STATUSES.includes(status)) {
+        return fail("Estado de ticket no válido.");
+      }
+      if (ticket.status === status) return success(ticket);
+      const updated: WarrantyTicket = { ...ticket, status };
+      dispatch({ type: "ADMIN_TICKET_SET_STATUS", ticketId, status });
       return success(updated);
     },
 

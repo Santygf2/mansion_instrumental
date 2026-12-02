@@ -1008,3 +1008,274 @@ routes.orderConfirmation(ref)      // "/checkout/confirmacion/<ref>"
   recarga) y lista las órdenes del último correo usado con su estado.
 - Tarjetas de prueba: `4242 4242 4242 4242` (aprobada) y
   `4111 1111 1111 1111` (rechazada). Vencimiento futuro y CVC `123`.
+
+---
+
+# Fase 7 — Panel de administración y cierre
+
+## 16. Estructura añadida
+
+```text
+src/app/(tienda)/admin/page.tsx          Ruta /admin (sin login)
+src/app/(tienda)/dev/layout.tsx          noindex para la verificación interna
+src/components/admin/
+├── AdminDashboard.tsx                   Banner, KPIs, pestañas y reset
+├── AdminProducts.tsx                    Pestaña A: inventario y filtros
+├── ProductEditorDialog.tsx              Alta/edición de producto y variantes
+├── AdminOrders.tsx                      Pestaña B: bandeja de órdenes
+├── OrderManageDialog.tsx                Detalle, pago y transiciones
+├── AdminTickets.tsx                     Pestaña C: garantías y devoluciones
+└── admin-ui.ts                          Etiquetas, tonos, filtros y placeholders
+src/lib/admin.ts                         KPIs y filtros puros del panel
+src/lib/slug.ts                          slugify() e isValidSlug()
+```
+
+Modificados: `src/store/reducer.ts`, `src/store/useStore.ts`, `src/lib/routes.ts`,
+`src/components/layout/SiteFooter.tsx` y `next.config.ts`.
+
+## 17. Acceso y comportamiento del panel
+
+- Ruta `routes.admin === "/admin"`. El footer incluye el enlace discreto
+  **“Panel Admin”** con `aria-label="Abrir panel de administración"`.
+- No hay login. El banner superior dice exactamente
+  **“Modo Administrador · Cambios persistidos en sesión local”**.
+- **Restaurar datos demo** abre una confirmación (Dialog con foco atrapado) y solo al
+  confirmar ejecuta `actions.resetDemoData()`. La consola se remonta para cerrar
+  cualquier editor abierto y vuelve a la semilla.
+- Todo el contenido dependiente del store espera `isHydrated`. El banner y el título
+  son deterministas, así que el primer render del servidor y el del cliente coinciden.
+- KPIs superiores:
+  - Ventas totales: suma de `total` de órdenes `PAID`, `SHIPPED` y `DELIVERED`.
+  - Órdenes por despachar: órdenes `PAID`.
+  - Productos activos: `isActive === true` sobre el catálogo actual.
+  - Stock bajo / agotado: productos cuyo stock físico suma `<= LOW_STOCK_THRESHOLD` (3).
+
+## 18. Utilidades puras nuevas
+
+```ts
+// src/lib/admin.ts
+getAdminProductStock(product): number        // suma variantes, incluidas inactivas
+hasLowAdminStock(product): boolean
+getAdminKpis(products, orders): AdminKpis
+filterAdminProducts(products, { query, category, status }): Product[]
+filterAdminOrders(orders, filter): Order[]
+filterAdminTickets(tickets, filter): WarrantyTicket[]
+countOrdersByStatus(orders): Record<OrderStatus, number>
+countTicketsByStatus(tickets): Record<WarrantyTicket["status"], number>
+hexToHue(hex): number
+
+// src/lib/slug.ts
+slugify(value): string
+isValidSlug(value): boolean
+```
+
+`AdminProductStatusFilter` = `"all" | "active" | "inactive" | "low-stock"`.
+`AdminOrderFilter` = `"ALL" | OrderStatus`.
+`AdminTicketFilter` = `"ALL" | WarrantyTicket["status"]`.
+
+## 19. Acción de store añadida
+
+El reducer no tenía una acción para tickets; se añadió respetando los contratos:
+
+```ts
+// StoreAction
+{ type: "ADMIN_TICKET_SET_STATUS"; ticketId: string; status: WarrantyTicket["status"] }
+
+// StoreActions
+setTicketStatus(ticketId, status): Result<WarrantyTicket>
+```
+
+- Valida que el ticket exista y que el estado pertenezca a
+  `OPEN | IN_REVIEW | RESOLVED | REJECTED`.
+- Reemplaza solo `status`; conserva `orderId`, `email`, `productId`, `variantId`,
+  `serialNumber`, `type`, `reason` y `createdAt`.
+- No crea `AppNotification` porque el prompt no lo exige para tickets; las notificaciones
+  existentes siguen siendo exclusivas de los cambios de despacho de órdenes.
+
+## 20. Pestaña A — Productos y variantes
+
+- Buscador por nombre, SKU o slug; filtro por categoría (`CATEGORY_TREE`) y por estado
+  (`Todos`, `Activos`, `Inactivos / archivados`, `Stock bajo (≤ 3)`).
+- Tabla con miniatura, nombre, marca, slug, SKU, categoría/subcategoría, precio base
+  (`formatCOP`), stock total, badge de stock, badge de estado y acciones.
+- El switch de la tabla ejecuta `actions.toggleProductActive(productId)`. Un producto
+  inactivo desaparece de catálogo/búsqueda (`selectProductsByCategory`, `searchProducts`,
+  `filterProducts`) pero permanece visible en `/admin`.
+- **Nuevo / Editar** abre un Dialog amplio (`ProductEditorDialog`) con:
+  - Nombre, slug autogenerado desde el nombre y editable, SKU, marca, categoría y
+    subcategoría dependiente.
+  - Descripción corta y completa.
+  - Precio base, `compareAtPrice` opcional, `freeShipping` e `isBundle`.
+  - Rutas de imágenes (una por línea). Si se deja vacío se conservan las imágenes
+    existentes o se generan `placeholderImage()` para un producto nuevo.
+  - `model3dUrl` opcional, por ejemplo `/models/stratocaster.glb`.
+  - Variantes editables: etiqueta, SKU, color nombre + HEX, orientación, precio, precio
+    anterior, stock e `isActive`. Se pueden agregar variantes y desactivar las existentes.
+- Validaciones antes de llamar a `actions.upsertProduct(nextProduct)`:
+  - Nombre ≥ 3 caracteres, slug válido y único, SKU obligatorio y único.
+  - Marca y subcategoría válidas para la categoría.
+  - Precio base entero ≥ 0; `compareAtPrice` entero ≥ 0 si existe.
+  - Al menos una variante y al menos una variante activa.
+  - Precio y stock de cada variante enteros ≥ 0; SKU de variante obligatorio y sin
+    duplicados dentro del producto; HEX válido cuando hay nombre de color.
+- El precio base se sincroniza con la variante principal al guardar; las demás variantes
+  conservan su precio propio. `product.basePrice` sigue siendo solo el precio de la
+  variante por defecto; `variant.price` sigue mandando.
+- Las variantes con color reciben tres placeholders con el matiz del HEX cuando no tienen
+  imágenes propias. Las variantes existentes conservan sus `images`.
+
+## 21. Pestaña B — Órdenes y despachos
+
+- Pills: `Todas`, `Por despachar` (PAID), `En camino` (SHIPPED), `Entregadas`
+  (DELIVERED), `Pendientes` (PENDING) y `Rechazadas` (DECLINED), con conteos.
+- Tabla: referencia, factura, fecha (`formatDate`, UTC), cliente + correo, ciudad y
+  departamento, total (`formatCOP`), badge de estado y botón `Gestionar`.
+- El modal muestra ítems con miniatura, variante y SKU; dirección completa; cliente; pago
+  Wompi (`provider`, `transactionId`, `cardLast4`, estado y fecha); y totales.
+- **PAID → SHIPPED**: formulario con transportadora (datalist editable con Servientrega,
+  Coordinadora, Inter Rapidísimo y Envía) y número de guía en `font-spec`. Valida ambos
+  campos y ejecuta
+  `actions.setOrderStatus(order.id, "SHIPPED", { carrier, trackingNumber })`.
+  El toast confirma la guía y que la `AppNotification` fue creada para el cliente.
+- **SHIPPED → DELIVERED**: botón “Marcar como entregada” que ejecuta
+  `actions.setOrderStatus(order.id, "DELIVERED")`. El toast indica que la reseña
+  verificada quedó habilitada para ese correo en `/rastreo` (la regla ya existente
+  `canReview` exige una orden `DELIVERED`).
+- `PENDING` y `DECLINED` muestran un aviso y no permiten despachar.
+
+## 22. Pestaña C — Tickets de garantía y devolución
+
+- Filtros `Todos`, `Abiertos`, `En revisión`, `Resueltos` y `Rechazados`, con conteos.
+- Tabla: ID de ticket, orden asociada, correo, producto, tipo (`GARANTIA` /
+  `DEVOLUCION`), serial en `font-spec`, motivo y estado.
+- Selector rápido por ticket: `OPEN → IN_REVIEW → RESOLVED / REJECTED`, que ejecuta
+  `actions.setTicketStatus(ticket.id, nextStatus)` y muestra un toast.
+
+## 23. Ajustes de cierre
+
+- **Imágenes**: `next.config.ts` añade
+  `images.unoptimized = true`, `dangerouslyAllowSVG = true` y una CSP para SVG. Con
+  `unoptimized` los `data:image/svg+xml` y las rutas locales `/images/...` se sirven sin
+  validación de dominios. Todos los `<Image>` del proyecto siguen pasando `unoptimized`.
+- **`/dev`**: no tenía enlaces públicos. Se añadió `src/app/(tienda)/dev/layout.tsx` con
+  `robots: { index: false, follow: false, nocache: true }` para dejarla protegida sin
+  borrar la herramienta de verificación.
+- **Rutas**: smoke test de `/`, `/catalogo`, `/catalogo/[categoria]`,
+  `/catalogo/[categoria]/[subcategoria]`, `/marcas`, `/marcas/[slug]`, `/ofertas`,
+  `/producto/[slug]`, `/setups/[slug]`, `/comparar`, `/favoritos`, `/rastreo`,
+  `/checkout`, `/checkout/confirmacion/[reference]`, `/postventa` (redirige a
+  `/rastreo`), `/admin` y `/dev`. Todas las rutas válidas responden 200; `/postventa`
+  responde 307; una categoría inexistente renderiza el 404 de Next.
+- **Responsive**: las tres tablas del panel van dentro de `overflow-x-auto` con
+  `min-w-*`; los diálogos usan `w-[min(96vw,...)]`; las rejillas colapsan a una columna y
+  los KPI pasan de 4 a 2 a 1 columna. No se introducen anchos fijos en el `<body>`.
+- **Accesibilidad**: labels visibles u `sr-only` en todos los campos, `aria-pressed` en
+  filtros, `role="switch"` + `aria-checked` en el borrado lógico, `aria-label` en
+  selectores de ticket, botones de acción y cierre de Dialog, y foco atrapado/Esc/
+  devolución de foco reutilizados desde `Dialog`.
+- **Hidratación**: el panel espera `isHydrated`; las fechas usan `Intl` con
+  `timeZone: "UTC"`; no se llama `Date.now()` ni `Math.random()` durante el render. Los
+  ids y fechas de productos nuevos se generan solo al guardar.
+
+## 24. Comandos de verificación
+
+```bash
+npm run typecheck   # 0 errores
+npm run lint        # 0 errores
+npm run build       # 131 páginas generadas correctamente
+```
+
+---
+
+# Guía de Sustitución de Medios 2D y Modelos 3D
+
+Esta sección indica exactamente qué archivos tocar para reemplazar los placeholders por
+fotos reales y conectar Three.js en `<InstrumentViewer />`. No hay que modificar los
+contratos de datos: `Product.images`, `Product.hoverImage`, `ProductVariant.images`,
+`Product.model3dUrl` y `Product.meshColorVariants` ya existen.
+
+## 1. Fotos reales de producto (2D)
+
+1. Crea `public/images/productos/` y guarda allí los archivos (WebP o AVIF recomendado,
+   por ejemplo `stratocaster-negro-1.webp`). La ruta pública será
+   `/images/productos/stratocaster-negro-1.webp`.
+2. Para los datos semilla, edita `src/data/products/helpers.ts`:
+   - Añade a `ProductSeed` los campos opcionales `images?: string[]` y
+     `hoverImage?: string`.
+   - En `defineProduct()`, usa `seed.images` cuando exista y cae en
+     `placeholderImage()` solo si falta. Haz lo mismo con `hoverImage`.
+3. Añade las rutas en el producto correspondiente dentro de
+   `src/data/products/guitarras.ts`, `bajos.ts`, `amplificadores-efectos.ts`,
+   `estudio-grabacion.ts`, `baterias-percusion.ts`, `teclados-sintetizadores.ts`,
+   `accesorios.ts` o `bundles.ts`.
+   - Si una variante tiene color propio, añade `images` a `VariantSeed` y propágalas en
+     `defineProduct()`; la ficha prioriza `variant.images` sobre `product.images`.
+4. Para productos creados o editados sin tocar código, usa `/admin` → **Productos** →
+   **Editar** → campo **Rutas de imágenes** (una por línea). Al guardar, el store
+   reemplaza `product.images` y `hoverImage` y persiste en `localStorage`.
+5. No hay que tocar los componentes de presentación: `ProductCard.tsx`, `HomeView.tsx`,
+   `MegaNav.tsx`, `CartDrawer.tsx`, `CheckoutSummary.tsx`, `InstrumentViewer.tsx` y el
+   portal de postventa ya leen `product.images[0]`, `product.hoverImage` o
+   `variant.images`. `src/lib/placeholder-image.ts` queda como respaldo determinista.
+6. `next.config.ts` ya permite rutas locales y `data:image/svg+xml` mediante
+   `images.unoptimized = true`; no hace falta configurar `remotePatterns` para archivos
+   locales.
+
+## 2. Modelos 3D y Three.js
+
+1. Crea `public/models/` y guarda los archivos `.glb`/`.gltf` (por ejemplo
+   `/models/stratocaster.glb`).
+2. Asigna `model3dUrl` en `src/data/products/*.ts` (o desde `/admin` → campo **Modelo
+   3D**). Opcionalmente define `meshColorVariants` como un mapa
+   `{ nombreDelMaterial: "#RRGGBB" }` en el seed para cambiar acabados.
+3. `src/components/product/InstrumentViewer.tsx` ya recibe:
+   ```ts
+   productName: string;
+   images: string[];
+   selectedColorName?: string;
+   model3dUrl?: string;
+   meshColorVariants?: Record<string, string>;
+   className?: string;
+   ```
+   Es un componente aislado: no importa el store. El badge
+   **“Vista 3D · próximamente”** es el punto visible que se debe reemplazar por el
+   control 2D/3D.
+4. Implementación recomendada:
+   - Crear `src/components/product/ModelViewer3D.tsx` con `@react-three/fiber` y
+     `@react-three/drei` (`useGLTF`, `OrbitControls`, `Environment`).
+   - Cargarlo desde `InstrumentViewer.tsx` con
+     `dynamic(() => import("./ModelViewer3D"), { ssr: false })` para no romper el
+     prerender.
+   - Mostrar un toggle accesible (`aria-pressed`) entre galería 2D y modelo 3D cuando
+     `model3dUrl` exista. Mantener la galería 2D como fallback si WebGL no está
+     disponible o el modelo falla.
+   - Respetar `prefers-reduced-motion`: desactivar auto-rotación y transiciones.
+   - Liberar geometrías, materiales y texturas al desmontar; reutilizar `useGLTF` para
+     cachear el modelo.
+   - Aplicar `meshColorVariants` a los materiales por nombre y reaccionar a
+     `selectedColorName`.
+5. `src/components/product/ProductDetail.tsx` ya pasa `model3dUrl` y
+   `meshColorVariants` desde el producto; no requiere cambios de store. Si se añaden
+   dependencias, actualiza `package.json` (`three`, `@react-three/fiber`,
+   `@react-three/drei`).
+
+## 3. Audio de demostración
+
+`src/components/product/DemoPlayer.tsx` es el único punto de conexión de audio real
+(`togglePlay`). Los archivos ficticios viven en `/audio/demo/<slug>-clean.mp3` y
+`/audio/demo/<slug>-fx.mp3`; basta con crear `public/audio/demo/` y colocar allí los
+archivos con esos nombres, o ajustar `Product.demoAudio` en los seeds.
+
+## 4. Verificación después de sustituir medios
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Además: abrir una ficha con `model3dUrl`, confirmar que el toggle 2D/3D conserva el foco
+y los `aria-label`, que el modelo no bloquea el scroll, que `prefers-reduced-motion`
+detiene la rotación y que las imágenes reales se ven en Home, catálogo, ficha, carrito,
+checkout y `/rastreo`. La ruta interna `/dev` sigue disponible para validar los datos.
+

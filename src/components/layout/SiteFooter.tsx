@@ -1,5 +1,6 @@
 // Footer global con tienda, ayuda, contacto y nota de pagos.
 import Link from "next/link";
+import { ShieldIcon } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { CATEGORY_TREE } from "@/lib/categories";
@@ -104,7 +105,17 @@ export function SiteFooter() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-border pt-5 text-xs text-text-muted sm:flex-row sm:items-center">
           <p>© 2026 Mansión Instrumental. Todos los derechos reservados.</p>
-          <p className="font-spec">Hecho en Medellín · Precios con IVA incluido</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="font-spec">Hecho en Medellín · Precios con IVA incluido</p>
+            <Link
+              href={routes.admin}
+              aria-label="Abrir panel de administración"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-spec text-[11px] uppercase tracking-[0.12em] text-text-muted transition-colors duration-fast hover:text-accent"
+            >
+              <ShieldIcon size={13} />
+              Panel Admin
+            </Link>
+          </div>
         </div>
       </Container>
     </footer>

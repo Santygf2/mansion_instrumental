@@ -60,6 +60,11 @@ export type StoreAction =
   | { type: "ADMIN_PRODUCT_TOGGLE_ACTIVE"; productId: string; isActive: boolean }
   | { type: "ADMIN_VARIANT_UPDATE"; productId: string; variant: ProductVariant }
   | { type: "ADMIN_ORDER_SET_STATUS"; order: Order; notification: AppNotification }
+  | {
+      type: "ADMIN_TICKET_SET_STATUS";
+      ticketId: string;
+      status: WarrantyTicket["status"];
+    }
   | { type: "NOTIFICATION_MARK_READ"; notificationId: string }
   | { type: "RESET_DEMO_DATA" };
 
@@ -245,6 +250,16 @@ export function reducer(state: StoreState, action: StoreAction): StoreState {
           order.id === action.order.id ? action.order : order,
         ),
         notifications: [action.notification, ...state.notifications],
+      };
+
+    case "ADMIN_TICKET_SET_STATUS":
+      return {
+        ...state,
+        warrantyTickets: state.warrantyTickets.map((ticket) =>
+          ticket.id === action.ticketId
+            ? { ...ticket, status: action.status }
+            : ticket,
+        ),
       };
 
     case "NOTIFICATION_MARK_READ":
