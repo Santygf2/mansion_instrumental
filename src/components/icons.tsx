@@ -262,3 +262,45 @@ export function ReturnIcon({ size = 20, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function CubeIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z" />
+      <path d="M4 7.5 12 12l8-4.5" />
+      <path d="M12 12v9" />
+    </svg>
+  );
+}
+
+export function ImageIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m21 15-5-5-9 9" />
+    </svg>
+  );
+}
+
+export function Rotate360Icon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+      <path d="M3 4v4h4" />
+      <path d="M12 8v4l2.5 1.5" />
+    </svg>
+  );
+}
+
+export function CenterViewIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+      <path d="M20 9V5a1 1 0 0 0-1-1h-4" />
+      <path d="M4 15v4a1 1 0 0 0 1 1h4" />
+      <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
+      <circle cx="12" cy="12" r="2.5" />
+    </svg>
+  );
+}

@@ -1,5 +1,4 @@
 // FASE 1B: colecciones editoriales, producto estrella y destacados.
-import { placeholderImage } from "@/lib/placeholder-image";
 import type { Collection } from "@/types";
 
 export const collections: Collection[] = [
@@ -16,7 +15,7 @@ export const collections: Collection[] = [
       "prod-fender-cable-3m",
       "bundle-home-studio-starter",
     ],
-    heroImage: placeholderImage({ label: "Home Studio", hue: 265, index: 0 }),
+    heroImage: "/images/products/Focusrite-Scarlett-2i2-4th-Gen-frente.webp",
   },
   {
     slug: "primera-guitarra",
@@ -31,7 +30,7 @@ export const collections: Collection[] = [
       "prod-yamaha-f310",
       "bundle-mi-primera-guitarra",
     ],
-    heroImage: placeholderImage({ label: "Primera Guitarra", hue: 24, index: 1 }),
+    heroImage: "/images/products/Squier-Classic-Vibe-'60s-Telecaster-butterscotch-frente.png",
   },
   {
     slug: "pedalboard-pro",
@@ -46,7 +45,7 @@ export const collections: Collection[] = [
       "prod-boss-cable-6m",
       "bundle-pedalboard-pro",
     ],
-    heroImage: placeholderImage({ label: "Pedalboard Pro", hue: 18, index: 2 }),
+    heroImage: "/images/products/Boss-DS-1-Distortion-frente.png",
   },
 ];
 

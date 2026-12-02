@@ -4,6 +4,7 @@ import { placeholderImage } from "@/lib/placeholder-image";
 import type {
   CategorySlug,
   ColorOption,
+  Model3dConfig,
   Product,
   ProductVariant,
   SpecGroup,
@@ -21,6 +22,11 @@ const CATEGORY_HUES: Record<CategorySlug, number> = {
 
 const IMAGE_SUFFIXES = ["vista frontal", "cuerpo y acabado", "detalles", "perfil"];
 
+/** Rutas reales dentro de /public/images/products (sin duplicar el prefijo). */
+export function productImages(...files: string[]): string[] {
+  return files.map((file) => `/images/products/${file}`);
+}
+
 export interface VariantSeed {
   id: string;
   sku: string;
@@ -30,6 +36,8 @@ export interface VariantSeed {
   compareAtPrice?: number;
   color?: ColorOption;
   orientation?: ProductVariant["orientation"];
+  /** Fotos reales de esta variante (frente, atrás, detalle…). */
+  images?: string[];
 }
 
 export interface ProductSeed {
@@ -51,9 +59,13 @@ export interface ProductSeed {
   compareAtPrice?: number;
   hue?: number;
   imageCount?: number;
+  /** Fotos reales del producto; si faltan se mantienen los SVG generados. */
+  images?: string[];
+  hoverImage?: string;
   demoAudio?: Product["demoAudio"];
   model3dUrl?: string;
   meshColorVariants?: Record<string, string>;
+  model3dConfig?: Model3dConfig;
   isBundle?: boolean;
   bundleItems?: Product["bundleItems"];
   isActive?: boolean;
@@ -92,9 +104,12 @@ function colorHue(hex: string): number {
 export function defineProduct(seed: ProductSeed): Product {
   const { hue, imageCount, ...rest } = seed;
   const resolvedHue = hue ?? CATEGORY_HUES[seed.categorySlug];
-  // Las variantes con color reciben su propia galería (3 vistas con el matiz del color).
+  // Las variantes con color reciben su propia galería real (o SVG de respaldo).
   const variants = seed.variants.map((variantSeed) => {
     const variant = defineVariant(variantSeed);
+    if (variantSeed.images && variantSeed.images.length > 0) {
+      return { ...variant, images: [...variantSeed.images] };
+    }
     if (!variant.color) return variant;
     const variantHue = colorHue(variant.color.hex);
     const variantImages = Array.from({ length: 3 }, (_, index) =>
@@ -112,21 +127,39 @@ export function defineProduct(seed: ProductSeed): Product {
   }
 
   const basePrice = firstVariant.price;
+  const realImages = (seed.images ?? []).filter((image) => image.trim().length > 0);
   const totalImages = Math.min(5, Math.max(3, imageCount ?? 4));
-  const images = Array.from({ length: totalImages }, (_, index) => {
-    const suffix = IMAGE_SUFFIXES[index];
-    const label = index === 0 ? seed.name : `${seed.name} · ${suffix ?? "detalle"}`;
-    return placeholderImage({ label, hue: resolvedHue, index });
-  });
+  // Si hay fotos reales se usan como galería y se completa con un detalle SVG
+  // solo cuando hacen falta las 3 vistas mínimas del contrato.
+  const images =
+    realImages.length > 0
+      ? Array.from({ length: Math.max(3, Math.min(5, realImages.length)) }, (_, index) => {
+          const real = realImages[index];
+          if (real) return real;
+          return placeholderImage({
+            label: `${seed.name} · detalle`,
+            hue: resolvedHue,
+            index,
+          });
+        })
+      : Array.from({ length: totalImages }, (_, index) => {
+          const suffix = IMAGE_SUFFIXES[index];
+          const label = index === 0 ? seed.name : `${seed.name} · ${suffix ?? "detalle"}`;
+          return placeholderImage({ label, hue: resolvedHue, index });
+        });
 
   return {
     ...rest,
     images,
-    hoverImage: placeholderImage({
-      label: `${seed.name} · ángulo`,
-      hue: resolvedHue,
-      index: totalImages,
-    }),
+    hoverImage:
+      seed.hoverImage ??
+      realImages[1] ??
+      realImages[0] ??
+      placeholderImage({
+        label: `${seed.name} · ángulo`,
+        hue: resolvedHue,
+        index: totalImages,
+      }),
     basePrice,
     taxRate: DEFAULT_TAX_RATE,
     variants,

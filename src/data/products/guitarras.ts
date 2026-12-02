@@ -1,5 +1,5 @@
 // FASE 1B: guitarras eléctricas, acústicas, electroacústicas y zurdas.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const DS1 = "prod-boss-ds-1";
@@ -22,6 +22,13 @@ export const guitarras: Product[] = [
       "La eléctrica versátil de Fender, con tres pastillas single-coil y mástil cómodo para estudio y tarima.",
     description:
       "La Player II Stratocaster conserva el sonido clásico de Fender con mejoras pensadas para tocar todos los días: mástil de arce con bordes redondeados, pastillas Player Series Alnico 5 y un puente tremolo de dos puntos. Ideal para quien busca una primera guitarra seria o una compañera de escenario confiable.",
+    images: productImages(
+      "Fender-Player-II-Stratocaster-negra-frente.png",
+      "Fender-Player-II-Stratocaster-negra-atras.png",
+      "Fender-Player-II-Stratocaster-roja-frente.png",
+      "Fender-Player-II-Stratocaster-roja-atras.png",
+    ),
+    hoverImage: "/images/products/Fender-Player-II-Stratocaster-roja-frente.png",
     variants: [
       {
         id: "var-strat-negro-diestro",
@@ -29,6 +36,10 @@ export const guitarras: Product[] = [
         label: "Negro · Diestro",
         color: { name: "Negro", hex: "#111111" },
         orientation: "diestro",
+        images: productImages(
+          "Fender-Player-II-Stratocaster-negra-frente.png",
+          "Fender-Player-II-Stratocaster-negra-atras.png",
+        ),
         price: 4_999_000,
         compareAtPrice: 5_599_000,
         stock: 5,
@@ -39,6 +50,10 @@ export const guitarras: Product[] = [
         label: "Sunburst 3 tonos · Diestro",
         color: { name: "Sunburst", hex: "#8A3B1E" },
         orientation: "diestro",
+        images: productImages(
+          "Fender-Player-II-Stratocaster-roja-frente.png",
+          "Fender-Player-II-Stratocaster-roja-atras.png",
+        ),
         price: 5_199_000,
         compareAtPrice: 5_599_000,
         stock: 0,
@@ -49,6 +64,10 @@ export const guitarras: Product[] = [
         label: "Negro · Zurdo",
         color: { name: "Negro", hex: "#111111" },
         orientation: "zurdo",
+        images: productImages(
+          "Fender-Player-II-Stratocaster-negra-frente-zurda.png",
+          "Fender-Player-II-Stratocaster-negra-atras-zurda.png",
+        ),
         price: 5_299_000,
         compareAtPrice: 5_599_000,
         stock: 2,
@@ -111,7 +130,7 @@ export const guitarras: Product[] = [
       effectsUrl: "/audio/demo/fender-player-ii-stratocaster-fx.mp3",
       durationSec: 36,
     },
-    model3dUrl: "/models/fender-player-ii-stratocaster.glb",
+    model3dUrl: "/models/stratocaster.glb",
     meshColorVariants: { negro: "#111111", sunburst: "#8A3B1E" },
     tags: ["guitarra eléctrica", "stratocaster", "fender", "principiante", "estudio"],
     createdAt: "2026-01-15T15:00:00.000Z",
@@ -128,12 +147,23 @@ export const guitarras: Product[] = [
       "Telecaster de inspiración sesentera con pastillas Alnico y una relación calidad-precio difícil de superar.",
     description:
       "La Classic Vibe '60s Telecaster entrega el ataque brillante y directo que hizo famosa a la Tele, con un mástil cómodo y acabados cuidados. Es una excelente primera guitarra eléctrica o una segunda guitarra para ensayos y grabaciones.",
+    images: productImages(
+      "Squier-Classic-Vibe-'60s-Telecaster-butterscotch-frente.png",
+      "Squier-Classic-Vibe-'60s-Telecaster-butterscotch-atras.png",
+      "Squier-Classic-Vibe-'60s-Telecaster-blanca-frente.png",
+      "Squier-Classic-Vibe-'60s-Telecaster-blanca-atras.png",
+    ),
+    hoverImage: "/images/products/Squier-Classic-Vibe-'60s-Telecaster-blanca-frente.png",
     variants: [
       {
         id: "var-cv60-tele-butterscotch",
         sku: "SQU-CV60-TELE-BSB",
         label: "Butterscotch Blonde",
         color: { name: "Butterscotch", hex: "#D9A45B" },
+        images: productImages(
+          "Squier-Classic-Vibe-'60s-Telecaster-butterscotch-frente.png",
+          "Squier-Classic-Vibe-'60s-Telecaster-butterscotch-atras.png",
+        ),
         price: 2_499_000,
         stock: 8,
       },
@@ -142,6 +172,10 @@ export const guitarras: Product[] = [
         sku: "SQU-CV60-TELE-OW",
         label: "Olympic White",
         color: { name: "Blanco", hex: "#EDEAE0" },
+        images: productImages(
+          "Squier-Classic-Vibe-'60s-Telecaster-blanca-frente.png",
+          "Squier-Classic-Vibe-'60s-Telecaster-blanca-atras.png",
+        ),
         price: 2_499_000,
         stock: 6,
       },
@@ -179,6 +213,8 @@ export const guitarras: Product[] = [
       effectsUrl: "/audio/demo/squier-classic-vibe-60s-telecaster-fx.mp3",
       durationSec: 29,
     },
+    model3dUrl: "/models/stratocaster.glb",
+    meshColorVariants: { butterscotch: "#D9A45B", blanco: "#EDEAE0" },
     tags: ["guitarra eléctrica", "telecaster", "squier", "principiante", "indie"],
     createdAt: "2026-01-22T15:00:00.000Z",
   }),
@@ -194,6 +230,11 @@ export const guitarras: Product[] = [
       "La Les Paul tradicional: caoba con tapa de arce, pastillas Burstbucker y sustain de leyenda.",
     description:
       "Una Les Paul Standard '50s con mástil de perfil redondo, pastillas Burstbucker alineadas con el sonido clásico y acabado nitrocelulosa. Es una guitarra de nivel profesional para rock, blues y jazz que gana carácter con los años.",
+    images: productImages(
+      "Gibson-Les-Paul-Standard-'50s-frente.webp",
+      "Gibson-Les-Paul-Standard-'50s-atras.webp",
+    ),
+    hoverImage: "/images/products/Gibson-Les-Paul-Standard-'50s-atras.webp",
     variants: [
       {
         id: "var-lp-standard-goldtop",
@@ -255,8 +296,8 @@ export const guitarras: Product[] = [
       effectsUrl: "/audio/demo/gibson-les-paul-standard-50s-fx.mp3",
       durationSec: 42,
     },
-    model3dUrl: "/models/gibson-les-paul-standard-50s.glb",
-    meshColorVariants: { goldtop: "#C9A45C", cherry: "#7A1F1A" },
+    model3dUrl: "/models/lespaul.glb",
+    meshColorVariants: { goldtop: "#C9A45C", "cherry sunburst": "#7A1F1A" },
     tags: ["guitarra eléctrica", "les paul", "gibson", "profesional", "rock"],
     createdAt: "2026-02-03T15:00:00.000Z",
   }),
@@ -272,6 +313,8 @@ export const guitarras: Product[] = [
       "La acústica ideal para empezar: cuerpo dreadnought, sonido equilibrado y construcción resistente.",
     description:
       "La Yamaha F310 es una de las acústicas más recomendadas para principiantes por su comodidad y afinación estable. Su cuerpo dreadnought ofrece buen volumen y un tono cálido para acompañar canciones en casa o alrededor de una fogata.",
+    images: productImages("Yamaha F310-frente.png", "Yamaha-F310-atras.png"),
+    hoverImage: "/images/products/Yamaha-F310-atras.png",
     variants: [
       {
         id: "var-f310-natural",
@@ -310,6 +353,8 @@ export const guitarras: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [STRINGS, PICKS, BAG],
+    model3dUrl: "/models/acustica.glb",
+    meshColorVariants: { natural: "#C89B6A" },
     tags: ["guitarra acústica", "yamaha", "principiante", "campfire"],
     createdAt: "2026-02-10T15:00:00.000Z",
   }),
@@ -325,6 +370,7 @@ export const guitarras: Product[] = [
       "Dreadnought electroacústica con tapa maciza y preamplificador System 70 para escenario y estudio.",
     description:
       "La FGX800C combina la tapa de abeto macizo de la serie FG con un corte cutaway y electrónica System 70. Es una compañera versátil para directos, grabaciones y ensayos donde necesitas amplificar el sonido acústico sin perder naturalidad.",
+    images: productImages("Yamaha-FGX800C.png"),
     variants: [
       {
         id: "var-fgx800c-natural",
@@ -363,6 +409,8 @@ export const guitarras: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [STRINGS, CABLE, BAG],
+    model3dUrl: "/models/acustica.glb",
+    meshColorVariants: { natural: "#C89B6A" },
     demoAudio: {
       cleanUrl: "/audio/demo/yamaha-fgx800c-clean.mp3",
       effectsUrl: "/audio/demo/yamaha-fgx800c-fx.mp3",
@@ -383,6 +431,7 @@ export const guitarras: Product[] = [
       "La Telecaster Player II en versión zurda, con mástil cómodo y el ataque clásico de Fender.",
     description:
       "Versión para zurdos de la Player II Telecaster: cuerpo de aliso, mástil de arce y dos pastillas Player Series Alnico 5. Una eléctrica directa y confiable para quien necesita una guitarra zurda sin renunciar al sonido Fender.",
+    images: productImages("Fender-Player-II-Telecaster-Left-Handed-atras.png"),
     variants: [
       {
         id: "var-tele-left-black",
@@ -422,6 +471,8 @@ export const guitarras: Product[] = [
       "Llave Allen de ajuste",
     ],
     crossSellIds: [DS1, CABLE, BAG],
+    model3dUrl: "/models/stratocaster.glb",
+    meshColorVariants: { negro: "#111111" },
     tags: ["guitarra eléctrica", "zurda", "telecaster", "fender"],
     createdAt: "2026-03-02T15:00:00.000Z",
   }),
@@ -437,6 +488,11 @@ export const guitarras: Product[] = [
       "Acústica zurda con tapa de abeto macizo y el sonido equilibrado de la serie FG de Yamaha.",
     description:
       "La FG800L es la versión para zurdos de una de las acústicas más populares de Yamaha. Tapa de abeto macizo, cuerpo dreadnought y una construcción sólida que la hacen ideal para principiantes y músicos de acompañamiento.",
+    images: productImages(
+      "Yamaha-FG800L-Left-Handed-frente.png",
+      "Yamaha-FG800L-Left-Handed-atras.png",
+    ),
+    hoverImage: "/images/products/Yamaha-FG800L-Left-Handed-atras.png",
     variants: [
       {
         id: "var-fg800l-natural",
@@ -476,6 +532,8 @@ export const guitarras: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [STRINGS, PICKS, BAG],
+    model3dUrl: "/models/acustica.glb",
+    meshColorVariants: { natural: "#C89B6A" },
     tags: ["guitarra acústica", "zurda", "yamaha", "principiante"],
     createdAt: "2026-03-10T15:00:00.000Z",
   }),

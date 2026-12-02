@@ -1,5 +1,5 @@
 // FASE 1B: bajos de 4 y 5 cuerdas, y bajo acústico.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const DS1 = "prod-boss-ds-1";
@@ -20,12 +20,23 @@ export const bajos: Product[] = [
       "El bajo eléctrico que definió el sonido del rock y el funk, con pastilla split-coil y mástil cómodo.",
     description:
       "El Player Precision Bass entrega el pulso sólido y reconocible de la serie P. Su pastilla split-coil Alnico 5 y el mástil de perfil moderno C lo hacen ideal tanto para principiantes como para bajistas de sesión que buscan un sonido directo.",
+    images: productImages(
+      "Fender-Player-Precision-Bass-negro-frente.png",
+      "Fender-Player-Precision-Bass-negro-atras.png",
+      "Fender-Player-Precision-Bass-Sunburst-frente.png",
+      "Fender-Player-Precision-Bass-Sunburst-atras.png",
+    ),
+    hoverImage: "/images/products/Fender-Player-Precision-Bass-Sunburst-frente.png",
     variants: [
       {
         id: "var-pbass-black",
         sku: "FEN-PPB-BLK",
         label: "Negro",
         color: { name: "Negro", hex: "#111111" },
+        images: productImages(
+          "Fender-Player-Precision-Bass-negro-frente.png",
+          "Fender-Player-Precision-Bass-negro-atras.png",
+        ),
         price: 5_299_000,
         compareAtPrice: 5_699_000,
         stock: 6,
@@ -35,6 +46,10 @@ export const bajos: Product[] = [
         sku: "FEN-PPB-3TS",
         label: "Sunburst 3 tonos",
         color: { name: "Sunburst", hex: "#8A3B1E" },
+        images: productImages(
+          "Fender-Player-Precision-Bass-Sunburst-frente.png",
+          "Fender-Player-Precision-Bass-Sunburst-atras.png",
+        ),
         price: 5_499_000,
         compareAtPrice: 5_699_000,
         stock: 0,
@@ -74,7 +89,7 @@ export const bajos: Product[] = [
       effectsUrl: "/audio/demo/fender-player-precision-bass-fx.mp3",
       durationSec: 38,
     },
-    model3dUrl: "/models/fender-player-precision-bass.glb",
+    model3dUrl: "/models/bajo.glb",
     meshColorVariants: { negro: "#111111", sunburst: "#8A3B1E" },
     tags: ["bajo eléctrico", "precision bass", "fender", "funk", "rock"],
     createdAt: "2026-03-18T15:00:00.000Z",
@@ -91,12 +106,23 @@ export const bajos: Product[] = [
       "Bajo moderno de 4 cuerdas con pastillas dual coil y preamplificador activo de 3 bandas.",
     description:
       "El SR300E es un bajo ligero y rápido, pensado para bajistas que necesitan versatilidad tonal. Sus pastillas PowerSpan y el preamplificador activo permiten desde un sonido vintage hasta un ataque moderno para rock y metal.",
+    images: productImages(
+      "Ibanez-SR300E-azul-frente.png",
+      "Ibanez-SR300E-azul-atras.png",
+      "Ibanez-SR300E-gris-frente.png",
+      "Ibanez-SR300E-gris-atras.png",
+    ),
+    hoverImage: "/images/products/Ibanez-SR300E-gris-frente.png",
     variants: [
       {
         id: "var-sr300e-cerulean",
         sku: "IBA-SR300E-CB",
         label: "Cerulean Blue",
         color: { name: "Azul", hex: "#2E5C8A" },
+        images: productImages(
+          "Ibanez-SR300E-azul-frente.png",
+          "Ibanez-SR300E-azul-atras.png",
+        ),
         price: 2_299_000,
         stock: 9,
       },
@@ -105,6 +131,10 @@ export const bajos: Product[] = [
         sku: "IBA-SR300E-IP",
         label: "Iron Pewter",
         color: { name: "Gris", hex: "#5B6066" },
+        images: productImages(
+          "Ibanez-SR300E-gris-frente.png",
+          "Ibanez-SR300E-gris-atras.png",
+        ),
         price: 2_299_000,
         stock: 7,
       },
@@ -142,6 +172,8 @@ export const bajos: Product[] = [
       effectsUrl: "/audio/demo/ibanez-sr300e-fx.mp3",
       durationSec: 33,
     },
+    model3dUrl: "/models/bajo.glb",
+    meshColorVariants: { azul: "#2E5C8A", gris: "#5B6066" },
     tags: ["bajo eléctrico", "ibanez", "moderno", "rock", "metal"],
     createdAt: "2026-03-24T15:00:00.000Z",
   }),
@@ -157,6 +189,8 @@ export const bajos: Product[] = [
       "Bajo de 5 cuerdas con registro extendido, pastillas dual coil y electrónica activa versátil.",
     description:
       "El SR305E añade una cuerda grave al formato SR sin sacrificar comodidad. Es ideal para bajistas que necesitan mayor rango para rock progresivo, funk o música cristiana contemporánea, con un preamplificador activo fácil de ajustar.",
+    images: productImages("Ibanez-SR305E-frente.png", "Ibanez-SR305E-atras.png"),
+    hoverImage: "/images/products/Ibanez-SR305E-atras.png",
     variants: [
       {
         id: "var-sr305e-black",
@@ -195,6 +229,8 @@ export const bajos: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [CABLE, STRINGS, BAG],
+    model3dUrl: "/models/bajo.glb",
+    meshColorVariants: { negro: "#111111" },
     demoAudio: {
       cleanUrl: "/audio/demo/ibanez-sr305e-clean.mp3",
       effectsUrl: "/audio/demo/ibanez-sr305e-fx.mp3",
@@ -215,6 +251,11 @@ export const bajos: Product[] = [
       "Bajo acústico con corte cutaway y electrónica Fishman para tocar sin amplificador en cualquier lugar.",
     description:
       "El CB-60SCE ofrece el cuerpo compacto de un bajo acústico con la comodidad de una escala corta y la practicidad de una pastilla piezo con preamplificador Fishman. Perfecto para ensayos acústicos, iglesias y presentaciones íntimas.",
+    images: productImages(
+      "Fender-CB-60SCE-Acoustic-Bass-frente.png",
+      "Fender-CB-60SCE-Acoustic-Bass-atras.png",
+    ),
+    hoverImage: "/images/products/Fender-CB-60SCE-Acoustic-Bass-atras.png",
     variants: [
       {
         id: "var-cb60sce-natural",
@@ -253,6 +294,10 @@ export const bajos: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [CABLE, STRINGS, BAG],
+    model3dUrl: "/models/bajo.glb",
+    meshColorVariants: { natural: "#C89B6A" },
+    // Bajo acústico natural: conserva la veta de madera en lugar de pintar el cuerpo.
+    model3dConfig: { paintNodes: [], roughness: 0.62, metalness: 0.02 },
     demoAudio: {
       cleanUrl: "/audio/demo/fender-cb-60sce-clean.mp3",
       effectsUrl: "/audio/demo/fender-cb-60sce-fx.mp3",

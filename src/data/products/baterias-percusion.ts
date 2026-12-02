@@ -1,5 +1,5 @@
 // FASE 1B: baterías acústicas, electrónicas y set de platillos.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const ROADSHOW = "prod-pearl-roadshow";
@@ -20,6 +20,8 @@ export const bateriasPercusion: Product[] = [
       "Batería acústica completa de 5 piezas con herrajes y platillos, lista para empezar a tocar.",
     description:
       "La Pearl Roadshow es una batería acústica pensada para principiantes y estudiantes que necesitan un kit completo y resistente. Incluye cascos de álamo, herrajes de doble refuerzo, banco y platillos para montar y tocar desde el primer día.",
+    images: productImages("Pearl-Roadshow-5-piezas-frente.png", "Pearl-Roadshow-5-piezas-atras.png"),
+    hoverImage: "/images/products/Pearl-Roadshow-5-piezas-atras.png",
     variants: [
       {
         id: "var-roadshow-standard",
@@ -57,7 +59,6 @@ export const bateriasPercusion: Product[] = [
       "Banco y baquetas",
     ],
     crossSellIds: [ZILDJIAN, DTX],
-    model3dUrl: "/models/pearl-roadshow.glb",
     tags: ["batería acústica", "pearl", "principiante", "kit completo"],
     createdAt: "2026-03-12T15:00:00.000Z",
   }),
@@ -73,6 +74,11 @@ export const bateriasPercusion: Product[] = [
       "Batería electrónica compacta con módulo TD-1 y pads sensibles para practicar con auriculares.",
     description:
       "La TD-1K ofrece la respuesta y los sonidos de Roland en un kit electrónico accesible. Es perfecta para estudiar en apartamentos, grabar ideas por USB MIDI y tocar con auriculares sin molestar a los vecinos.",
+    images: productImages(
+      "Roland-TD-1K-Batería-Electrónica-core.png",
+      "Roland-TD-1K-Batería-Electrónica.png",
+    ),
+    hoverImage: "/images/products/Roland-TD-1K-Batería-Electrónica.png",
     variants: [
       {
         id: "var-td1k",
@@ -130,6 +136,7 @@ export const bateriasPercusion: Product[] = [
       "Set de platillos B8 con hi-hat, crash y ride para baterías acústicas de estudio y directo.",
     description:
       "El set S Series de Zildjian ofrece un sonido brillante y equilibrado a un precio accesible. Incluye los platillos esenciales para rock, pop y blues, con la durabilidad de una marca de referencia.",
+    images: productImages("Zildjian-S-Series-Set-de-Platillos.png"),
     variants: [
       {
         id: "var-zildjian-s-set",
@@ -185,6 +192,12 @@ export const bateriasPercusion: Product[] = [
       "Kit electrónico con pads de goma, app de entrenamiento y sonidos de estudio Yamaha.",
     description:
       "La DTX402K combina un módulo fácil de usar con pads silenciosos y una app que guía la práctica. Es una batería electrónica ideal para aprender ritmos, grabar por USB y ensayar con auriculares.",
+    images: productImages(
+      "Yamaha-DTX402K-Batería-Electrónica-frente.png",
+      "Yamaha-DTX402K-Batería-Electrónica-atras.png",
+      "Yamaha-DTX402K-Batería-Electrónica-core.png",
+    ),
+    hoverImage: "/images/products/Yamaha-DTX402K-Batería-Electrónica-atras.png",
     variants: [
       {
         id: "var-dtx402k",

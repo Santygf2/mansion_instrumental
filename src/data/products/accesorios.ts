@@ -1,5 +1,5 @@
 // FASE 1B: cuerdas, cables, estuches, púas, soportes y fuente de alimentación.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const STRAT = "prod-fender-player-ii-strat";
@@ -25,6 +25,8 @@ export const accesorios: Product[] = [
       "Juego de cuerdas de guitarra eléctrica con entorchado de níquel y calibres clásicos.",
     description:
       "Las EXL110 son un estándar para guitarra eléctrica por su equilibrio entre tensión, durabilidad y tono. El entorchado de níquel ofrece un sonido cálido y definido para rock, blues y pop.",
+    images: productImages("D'Addario-EXL110-Nickel-Wound-frente.jpg", "D'Addario-EXL110-Nickel-Wound-atras.jpg"),
+    hoverImage: "/images/products/D'Addario-EXL110-Nickel-Wound-atras.jpg",
     variants: [
       {
         id: "var-exl110-10-46",
@@ -83,6 +85,7 @@ export const accesorios: Product[] = [
       "Cuerdas de guitarra eléctrica con entorchado de níquel y tres calibres para distintos estilos.",
     description:
       "Las Super Slinky de Ernie Ball son conocidas por su tacto suave y su tono brillante. Disponibles en calibres ligeros y medios, se adaptan desde solos rápidos hasta ritmos con afinaciones estándar.",
+    images: productImages("Ernie-Ball-Super-Slinky-frente.png"),
     variants: [
       {
         id: "var-slinky-9-42",
@@ -148,6 +151,8 @@ export const accesorios: Product[] = [
       "Cable de instrumento de 3 metros con conectores reforzados y blindaje contra ruido.",
     description:
       "Cable de instrumento confiable para conectar guitarra, bajo o pedales. Su blindaje reduce el ruido y sus conectores metálicos resisten el uso constante en estudio y directo.",
+    images: productImages("Fender-Cable-Instrumental-3m-arriba.png", "Fender-Cable-Instrumental-3m-arriba2.png"),
+    hoverImage: "/images/products/Fender-Cable-Instrumental-3m-arriba2.png",
     variants: [
       {
         id: "var-fender-cable-3m",
@@ -199,6 +204,7 @@ export const accesorios: Product[] = [
       "Cable de 6 metros con blindaje de alta densidad para escenarios grandes y pedalboards.",
     description:
       "El cable Boss de 6 metros ofrece señal limpia en recorridos largos. Su blindaje de alta densidad y sus conectores robustos lo hacen ideal para escenarios y ensayos.",
+    images: productImages("Boss-Cable-Instrumental-6m.png"),
     variants: [
       {
         id: "var-boss-cable-6m",
@@ -250,6 +256,8 @@ export const accesorios: Product[] = [
       "Funda acolchada con asas y bolsillos para transportar una guitarra eléctrica o acústica.",
     description:
       "Gig bag acolchada de Fender con cierre reforzado y bolsillos para accesorios. Protege la guitarra en trayectos urbanos y ensayos sin el peso de un estuche rígido.",
+    images: productImages("Fender-Gig-Bag-Guitarra-fe1225-frente.png", "Fender-Gig-Bag-Guitarra-fe1225-atras.png", "Fender-Gig-Bag-Guitarra-fe1225-abajo.png"),
+    hoverImage: "/images/products/Fender-Gig-Bag-Guitarra-fe1225-atras.png",
     variants: [
       {
         id: "var-fender-gig-bag",
@@ -301,6 +309,8 @@ export const accesorios: Product[] = [
       "Estuche rígido con interior moldeado para proteger la guitarra en giras y viajes.",
     description:
       "Estuche rígido de Yamaha con exterior resistente e interior moldeado. Ofrece protección superior contra golpes y cambios de temperatura para guitarras eléctricas y acústicas.",
+    images: productImages("Yamaha-Estuche-Rígido-Guitarra-yamaha-cerrado.png", "Yamaha-Estuche-Rígido-Guitarra-yamaha-lado.png"),
+    hoverImage: "/images/products/Yamaha-Estuche-Rígido-Guitarra-yamaha-lado.png",
     variants: [
       {
         id: "var-yamaha-hard-case",
@@ -352,6 +362,8 @@ export const accesorios: Product[] = [
       "Paquete de 12 púas de celuloide en calibre medio para guitarra y bajo.",
     description:
       "Púas D'Addario de celuloide con tacto cómodo y ataque equilibrado. El paquete de 12 unidades es práctico para tener repuestos en el estuche, la pedalera o el bolsillo.",
+    images: productImages("D'Addario-Púas-12-unidades-todas.png", "D'Addario-Púas-12-unidades-una.png"),
+    hoverImage: "/images/products/D'Addario-Púas-12-unidades-una.png",
     variants: [
       {
         id: "var-daddario-picks-12",
@@ -403,6 +415,8 @@ export const accesorios: Product[] = [
       "Soporte plegable con protección de goma para exhibir o descansar la guitarra.",
     description:
       "Soporte de guitarra estable y plegable, con puntos de apoyo acolchados que protegen el acabado. Ideal para el estudio, la sala de ensayo o la vitrina de la tienda.",
+    images: productImages("Fender-Soporte-Guitarra-pared-frente.png", "Fender-Soporte-Guitarra-pared-lado.png"),
+    hoverImage: "/images/products/Fender-Soporte-Guitarra-pared-lado.png",
     variants: [
       {
         id: "var-fender-guitar-stand",
@@ -450,6 +464,8 @@ export const accesorios: Product[] = [
       "Soporte de teclado en X, plegable y ajustable para pianos digitales y sintetizadores.",
     description:
       "Soporte en X de Yamaha con altura ajustable y construcción estable. Se pliega fácilmente para transportarlo a ensayos y presentaciones, y soporta pianos digitales de 61 a 88 teclas.",
+    images: productImages("Yamaha-Soporte-Teclado-frente.png", "Yamaha-Soporte-Teclado-plegado.png"),
+    hoverImage: "/images/products/Yamaha-Soporte-Teclado-plegado.png",
     variants: [
       {
         id: "var-yamaha-keyboard-stand",
@@ -501,6 +517,7 @@ export const accesorios: Product[] = [
       "Fuente de alimentación de 9 V con 6 salidas aisladas para pedalboards.",
     description:
       "Fuente compacta para alimentar pedales de efectos sin depender de baterías. Sus salidas aisladas reducen el ruido y los cables incluidos facilitan montar una pedalboard ordenada.",
+    images: productImages("Fuente-9V.png"),
     variants: [
       {
         id: "var-mansion-psu-9v",

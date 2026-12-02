@@ -1,5 +1,5 @@
 // FASE 1B: pianos digitales, sintetizador y workstation.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const KEYBOARD_STAND = "prod-yamaha-keyboard-stand";
@@ -20,6 +20,8 @@ export const tecladosSintetizadores: Product[] = [
       "Piano digital de 88 teclas con acción contrapesada y sonido de piano acústico Yamaha.",
     description:
       "El P-45 ofrece la sensación de un piano acústico en un formato compacto y liviano. Su acción GHS y su sonido de piano de cola lo hacen ideal para estudiantes y pianistas que necesitan practicar o presentarse con facilidad.",
+    images: productImages("yamaha-p45-arriba.png", "yamaha-p45-atras.png"),
+    hoverImage: "/images/products/yamaha-p45-atras.png",
     variants: [
       {
         id: "var-p45",
@@ -58,7 +60,7 @@ export const tecladosSintetizadores: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [KEYBOARD_STAND, CABLE, AKAI],
-    model3dUrl: "/models/yamaha-p45.glb",
+    model3dUrl: "/models/teclado.glb",
     meshColorVariants: { negro: "#111111" },
     tags: ["piano digital", "yamaha", "88 teclas", "principiante", "estudio"],
     createdAt: "2026-04-12T15:00:00.000Z",
@@ -75,6 +77,8 @@ export const tecladosSintetizadores: Product[] = [
       "Piano digital portátil de 88 teclas con acción escalada y sonidos Casio AiR.",
     description:
       "El CDP-S160 es un piano digital delgado y liviano, pensado para quienes necesitan moverse entre casa y escenario. Su teclado escalado y su motor de sonido AiR ofrecen una experiencia expresiva a un precio accesible.",
+    images: productImages("CDP-S160BK.png", "CDP-S160BK-arriba.png"),
+    hoverImage: "/images/products/CDP-S160BK-arriba.png",
     variants: [
       {
         id: "var-cdp-s160",
@@ -115,6 +119,8 @@ export const tecladosSintetizadores: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [KEYBOARD_STAND, CABLE],
+    model3dUrl: "/models/teclado.glb",
+    meshColorVariants: { negro: "#111111" },
     tags: ["piano digital", "casio", "88 teclas", "portátil", "oferta"],
     createdAt: "2026-04-20T15:00:00.000Z",
   }),
@@ -130,6 +136,8 @@ export const tecladosSintetizadores: Product[] = [
       "Sintetizador analógico monofónico con tres osciladores y filtro ladder inspirado en un clásico.",
     description:
       "El Model D trae el carácter cálido de los sintetizadores analógicos clásicos en un formato Eurorack. Sus tres osciladores, el filtro ladder y los dos generadores de envolvente permiten crear bajos, leads y texturas con mucha personalidad.",
+    images: productImages("behringer-model-d-arriba.png", "behringer-model-d-atras.png"),
+    hoverImage: "/images/products/behringer-model-d-atras.png",
     variants: [
       {
         id: "var-model-d",
@@ -167,6 +175,7 @@ export const tecladosSintetizadores: Product[] = [
       "Guía de inicio rápido",
     ],
     crossSellIds: [AKAI, CABLE, KEYBOARD_STAND],
+    model3dUrl: "/models/teclado.glb",
     demoAudio: {
       cleanUrl: "/audio/demo/behringer-model-d-clean.mp3",
       effectsUrl: "/audio/demo/behringer-model-d-fx.mp3",
@@ -187,6 +196,11 @@ export const tecladosSintetizadores: Product[] = [
       "Workstation de 61 teclas con más de 1000 sonidos, sampler y secuenciador para producción en vivo.",
     description:
       "La Kross 2 61 reúne sonidos de alta calidad, sampler, secuenciador y efectos en un teclado liviano. Es una workstation versátil para compositores y músicos de directo que necesitan cubrir múltiples sonidos con un solo instrumento.",
+    images: productImages(
+      "Korg-Kross-2-61-Workstation-arriba.png",
+      "Korg-Kross-2-61-Workstation-atras.png",
+    ),
+    hoverImage: "/images/products/Korg-Kross-2-61-Workstation-atras.png",
     variants: [
       {
         id: "var-kross2",
@@ -224,6 +238,7 @@ export const tecladosSintetizadores: Product[] = [
       "Tarjeta SD de demostración",
     ],
     crossSellIds: [KEYBOARD_STAND, CABLE, AKAI],
+    model3dUrl: "/models/teclado.glb",
     demoAudio: {
       cleanUrl: "/audio/demo/korg-kross-2-61-clean.mp3",
       effectsUrl: "/audio/demo/korg-kross-2-61-fx.mp3",

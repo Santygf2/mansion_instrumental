@@ -1,5 +1,5 @@
 // FASE 1B: amplificadores combos, cabezal, pedales y multiefectos.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const STRAT = "prod-fender-player-ii-strat";
@@ -21,6 +21,7 @@ export const amplificadoresEfectos: Product[] = [
       "Combo de práctica de 10 vatios con sonido Fender y entrada para auriculares.",
     description:
       "El Frontman 10G es un amplificador compacto ideal para estudiar en casa o ensayar sin molestar. Ofrece dos canales con overdrive, control de ganancia y salida de auriculares para practicar de noche.",
+    images: productImages("Fender-Frontman-10G-frente.png"),
     variants: [
       {
         id: "var-frontman-10g",
@@ -57,6 +58,7 @@ export const amplificadoresEfectos: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [STRAT, CABLE, DS1],
+    model3dUrl: "/models/amplificador.glb",
     tags: ["amplificador", "práctica", "principiante", "fender"],
     createdAt: "2026-04-16T15:00:00.000Z",
   }),
@@ -72,6 +74,12 @@ export const amplificadoresEfectos: Product[] = [
       "Combo de 50 vatios con cinco voicings, efectos integrados y conectividad USB para grabar.",
     description:
       "El Katana-50 MkII es un amplificador versátil que combina sonidos clean, crunch y lead con efectos Boss a bordo. Su conexión USB y el software Boss Tone Studio permiten editar presets y grabar directamente al computador.",
+    images: productImages(
+      "Boss-Katana-50-MkII-frente.png",
+      "Boss-Katana-50-MkII-arriba.png",
+      "Boss-Katana-50-MkII-atras.png",
+    ),
+    hoverImage: "/images/products/Boss-Katana-50-MkII-arriba.png",
     variants: [
       {
         id: "var-katana-50-mk2",
@@ -115,7 +123,7 @@ export const amplificadoresEfectos: Product[] = [
       effectsUrl: "/audio/demo/boss-katana-50-mkii-fx.mp3",
       durationSec: 40,
     },
-    model3dUrl: "/models/boss-katana-50-mkii.glb",
+    model3dUrl: "/models/amplificador.glb",
     tags: ["amplificador", "boss", "combos", "grabación", "versátil"],
     createdAt: "2026-04-22T15:00:00.000Z",
   }),
@@ -131,6 +139,8 @@ export const amplificadoresEfectos: Product[] = [
       "Cabezal de válvulas de 5 vatios con sonido británico y potencia reducida para estudio.",
     description:
       "El HT-5RH ofrece el carácter cálido de un amplificador a válvulas en un formato compacto. Con canales clean y overdrive, emulación de salida y entrada para efectos, es ideal para grabar en casa sin sacrificar tono.",
+    images: productImages("Blackstar-HT-5RH-frente.png", "Blackstar-HT-5RH-atras.png"),
+    hoverImage: "/images/products/Blackstar-HT-5RH-atras.png",
     variants: [
       {
         id: "var-ht5rh-head",
@@ -167,6 +177,7 @@ export const amplificadoresEfectos: Product[] = [
       "Manual del propietario",
     ],
     crossSellIds: [CABLE, DS1, BD2],
+    model3dUrl: "/models/amplificador.glb",
     demoAudio: {
       cleanUrl: "/audio/demo/blackstar-ht-5rh-clean.mp3",
       effectsUrl: "/audio/demo/blackstar-ht-5rh-fx.mp3",
@@ -187,6 +198,8 @@ export const amplificadoresEfectos: Product[] = [
       "El pedal de distorsión más vendido de Boss: carácter nítido, sustain largo y tres controles simples.",
     description:
       "El DS-1 lleva décadas en pedalboards de todo el mundo por una razón: entrega una distorsión definida y agresiva sin perder la dinámica de la guitarra. Sus controles Level, Tone y Dist permiten desde un crunch suave hasta un lead con sustain para solos.",
+    images: productImages("Boss-DS-1-Distortion-frente.png", "Boss-DS-1-Distortion-arriba.png"),
+    hoverImage: "/images/products/Boss-DS-1-Distortion-arriba.png",
     variants: [
       {
         id: "var-ds1-estandar",
@@ -226,6 +239,14 @@ export const amplificadoresEfectos: Product[] = [
       "Sticker Boss",
     ],
     crossSellIds: [STRAT, CABLE, BD2, TS9],
+    model3dUrl: "/models/pedal_fuzz.glb",
+    model3dConfig: {
+      paintNodes: ["Object_2"],
+      preserveTexture: true,
+      defaultColor: "#e46a1b",
+      roughness: 0.36,
+      metalness: 0.24,
+    },
     demoAudio: {
       cleanUrl: "/audio/demo/boss-ds-1-clean.mp3",
       effectsUrl: "/audio/demo/boss-ds-1-fx.mp3",
@@ -246,6 +267,8 @@ export const amplificadoresEfectos: Product[] = [
       "Overdrive dinámico que responde al toque y va del blues limpio al crunch cálido.",
     description:
       "El BD-2 Blues Driver es un overdrive sensible a la dinámica de la púa y al volumen de la guitarra. Es una excelente base para blues, rock suave y como siempre encendido para dar cuerpo al amplificador.",
+    images: productImages("Boss-BD-2-Blues-Driver-frente.png", "Boss-BD-2-Blues-Driver-arriba.png"),
+    hoverImage: "/images/products/Boss-BD-2-Blues-Driver-arriba.png",
     variants: [
       {
         id: "var-bd2-estandar",
@@ -283,6 +306,14 @@ export const amplificadoresEfectos: Product[] = [
       "Sticker Boss",
     ],
     crossSellIds: [DS1, TS9, CABLE, STRAT],
+    model3dUrl: "/models/pedal_fuzz.glb",
+    model3dConfig: {
+      paintNodes: ["Object_2"],
+      preserveTexture: true,
+      defaultColor: "#2f6fb2",
+      roughness: 0.36,
+      metalness: 0.24,
+    },
     demoAudio: {
       cleanUrl: "/audio/demo/boss-bd-2-blues-driver-clean.mp3",
       effectsUrl: "/audio/demo/boss-bd-2-blues-driver-fx.mp3",
@@ -303,6 +334,8 @@ export const amplificadoresEfectos: Product[] = [
       "El overdrive verde que definió el sonido de miles de guitarristas: medios cálidos y compresión musical.",
     description:
       "El TS9 Tube Screamer es un clásico para empujar amplificadores y dar foco a los solos. Su mezcla de overdrive suave y realce de medios lo convierte en un pedal indispensable en blues, rock y pop.",
+    images: productImages("Ibanez-TS9-Tube-Screamer-frente.png", "Ibanez-TS9-Tube-Screamer-arriba.png"),
+    hoverImage: "/images/products/Ibanez-TS9-Tube-Screamer-arriba.png",
     variants: [
       {
         id: "var-ts9-estandar",
@@ -339,6 +372,14 @@ export const amplificadoresEfectos: Product[] = [
       "Sticker Ibanez",
     ],
     crossSellIds: [DS1, BD2, CABLE, STRAT],
+    model3dUrl: "/models/pedal_fuzz.glb",
+    model3dConfig: {
+      paintNodes: ["Object_2"],
+      preserveTexture: true,
+      defaultColor: "#2e7d4f",
+      roughness: 0.36,
+      metalness: 0.24,
+    },
     demoAudio: {
       cleanUrl: "/audio/demo/ibanez-ts9-tube-screamer-clean.mp3",
       effectsUrl: "/audio/demo/ibanez-ts9-tube-screamer-fx.mp3",
@@ -359,6 +400,11 @@ export const amplificadoresEfectos: Product[] = [
       "Multiefectos compacto con más de 100 efectos, simulaciones de amplificador y batería de larga duración.",
     description:
       "El GT-1 reúne lo mejor de los procesadores Boss en un pedal compacto. Ofrece cadenas de efectos configurables, simulaciones de amplificadores reconocidas y conectividad USB para editar presets desde el computador.",
+    images: productImages(
+      "Boss-GT-1-Guitar-Effects-Processor-arriba.png",
+      "Boss-GT-1-Guitar-Effects-Processor-atras.png",
+    ),
+    hoverImage: "/images/products/Boss-GT-1-Guitar-Effects-Processor-atras.png",
     variants: [
       {
         id: "var-gt1-estandar",
@@ -396,6 +442,14 @@ export const amplificadoresEfectos: Product[] = [
       "Sticker Boss",
     ],
     crossSellIds: [DS1, BD2, CABLE],
+    model3dUrl: "/models/pedal_fuzz.glb",
+    model3dConfig: {
+      paintNodes: ["Object_2"],
+      preserveTexture: true,
+      defaultColor: "#1b1d21",
+      roughness: 0.42,
+      metalness: 0.2,
+    },
     demoAudio: {
       cleanUrl: "/audio/demo/boss-gt-1-clean.mp3",
       effectsUrl: "/audio/demo/boss-gt-1-fx.mp3",

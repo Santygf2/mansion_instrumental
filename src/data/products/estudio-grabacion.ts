@@ -1,5 +1,5 @@
 // FASE 1B: interfaces, monitores, micrófonos y controladores MIDI.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import type { Product } from "@/types";
 
 const SCARLETT = "prod-focusrite-scarlett-2i2-gen4";
@@ -23,6 +23,11 @@ export const estudioGrabacion: Product[] = [
       "Interfaz de audio USB-C de 2 entradas y 2 salidas, con preamplificadores de alta ganancia.",
     description:
       "La Scarlett 2i2 de cuarta generación es la interfaz de referencia para home studio. Ofrece dos preamplificadores transparentes, conversión de 24 bits y conectividad USB-C, además de controles de monitoreo intuitivos para grabar voz e instrumentos.",
+    images: productImages(
+      "Focusrite-Scarlett-2i2-4th-Gen-frente.webp",
+      "Focusrite-Scarlett-2i2-4th-Gen-atras.png",
+    ),
+    hoverImage: "/images/products/Focusrite-Scarlett-2i2-4th-Gen-atras.png",
     variants: [
       {
         id: "var-scarlett-2i2",
@@ -67,7 +72,14 @@ export const estudioGrabacion: Product[] = [
       effectsUrl: "/audio/demo/focusrite-scarlett-2i2-4th-gen-fx.mp3",
       durationSec: 28,
     },
-    model3dUrl: "/models/focusrite-scarlett-2i2-4th-gen.glb",
+    model3dUrl: "/models/pedal_fuzz.glb",
+    model3dConfig: {
+      paintNodes: ["Object_2"],
+      preserveTexture: true,
+      defaultColor: "#b7322b",
+      roughness: 0.34,
+      metalness: 0.3,
+    },
     tags: ["interfaz de audio", "home-studio", "focusrite", "grabación", "usb-c"],
     createdAt: "2026-05-22T15:00:00.000Z",
   }),
@@ -83,6 +95,8 @@ export const estudioGrabacion: Product[] = [
       "Interfaz USB asequible de 2 entradas con preamplificador MIDAS y phantom power.",
     description:
       "La UMC22 es una puerta de entrada al home studio por su precio y su preamplificador MIDAS de calidad. Graba voz e instrumentos con una interfaz sencilla que incluye salida de auriculares y monitoreo directo.",
+    images: productImages("Behringer-UMC22-frente.png", "Behringer-UMC22-atras.png"),
+    hoverImage: "/images/products/Behringer-UMC22-atras.png",
     variants: [
       {
         id: "var-umc22",
@@ -121,6 +135,14 @@ export const estudioGrabacion: Product[] = [
       "Guía de inicio rápido",
     ],
     crossSellIds: [AT2020, SM58, CABLE, HS5],
+    model3dUrl: "/models/pedal_fuzz.glb",
+    model3dConfig: {
+      paintNodes: ["Object_2"],
+      preserveTexture: true,
+      defaultColor: "#2b2d31",
+      roughness: 0.4,
+      metalness: 0.26,
+    },
     tags: ["interfaz de audio", "home-studio", "behringer", "económica"],
     createdAt: "2026-05-24T15:00:00.000Z",
   }),
@@ -136,6 +158,7 @@ export const estudioGrabacion: Product[] = [
       "Monitor activo de 5 pulgadas con respuesta plana y sonido de referencia para mezcla.",
     description:
       "El HS5 es un monitor de estudio conocido por su respuesta neutral y su capacidad para revelar detalles. Su woofer de 5 pulgadas y tweeter de domo lo hacen ideal para mezclar en espacios pequeños con resultados confiables.",
+    images: productImages("Yamaha-HS5-Monitor-de-Estudio-frente.png"),
     variants: [
       {
         id: "var-hs5-single",
@@ -177,7 +200,6 @@ export const estudioGrabacion: Product[] = [
       effectsUrl: "/audio/demo/yamaha-hs5-fx.mp3",
       durationSec: 27,
     },
-    model3dUrl: "/models/yamaha-hs5.glb",
     tags: ["monitor", "home-studio", "yamaha", "mezcla", "profesional"],
     createdAt: "2026-05-26T15:00:00.000Z",
   }),
@@ -193,6 +215,8 @@ export const estudioGrabacion: Product[] = [
       "El micrófono dinámico vocal más usado del mundo, resistente y con patrón cardioide.",
     description:
       "El SM58 es un estándar en escenarios y estudios por su robustez y su capacidad para captar voces con claridad. Su patrón cardioide reduce el feedback y su construcción aguanta giras y ensayos sin problemas.",
+    images: productImages("Shure-SM58.png", "Shure-SM58-zoom.png"),
+    hoverImage: "/images/products/Shure-SM58-zoom.png",
     variants: [
       {
         id: "var-sm58",
@@ -299,6 +323,8 @@ export const estudioGrabacion: Product[] = [
       "Controlador MIDI compacto con 25 teclas, 8 pads y 8 perillas para producción en cualquier lugar.",
     description:
       "El MPK Mini MK3 reúne teclas sensibles a la velocidad, pads retroiluminados y perillas asignables en un formato portátil. Incluye software de producción y es ideal para beatmakers y productores que trabajan fuera del estudio.",
+    images: productImages("Akai-MPK-Mini-MK3-arriba.png", "Akai-MPK-Mini-MK3-atras.png"),
+    hoverImage: "/images/products/Akai-MPK-Mini-MK3-atras.png",
     variants: [
       {
         id: "var-mpk-mini",
@@ -336,6 +362,7 @@ export const estudioGrabacion: Product[] = [
       "Guía de inicio rápido",
     ],
     crossSellIds: [MODEL_D, CABLE, SCARLETT],
+    model3dUrl: "/models/teclado.glb",
     demoAudio: {
       cleanUrl: "/audio/demo/akai-mpk-mini-mk3-clean.mp3",
       effectsUrl: "/audio/demo/akai-mpk-mini-mk3-fx.mp3",

@@ -147,8 +147,10 @@ export function ProductDetail({ slug }: { slug: string }) {
             productName={product.name}
             images={galleryImages}
             selectedColorName={variant.color?.name}
+            selectedColorHex={variant.color?.hex}
             model3dUrl={product.model3dUrl}
             meshColorVariants={product.meshColorVariants}
+            model3dConfig={product.model3dConfig}
           />
           {product.demoAudio ? (
             <DemoPlayer

@@ -39,6 +39,35 @@ export interface SpecGroup {
   rows: { label: string; value: string }[];
 }
 
+/**
+ * Ajustes visuales opcionales del visor 3D. Todos los campos son opcionales:
+ * el visor parte de la configuración de la familia del modelo y el producto
+ * solo sobrescribe lo que necesite. Extiende `Product` de forma retrocompatible.
+ */
+export interface Model3dConfig {
+  /** Nodos o grupos padre cuyas mallas adoptan el color de la variante. */
+  paintNodes?: string[];
+  /** Multiplica la textura original por el color en lugar de reemplazarla. */
+  preserveTexture?: boolean;
+  /** Color cuando la variante no define uno (pedales, interfaces, amplificadores). */
+  defaultColor?: string;
+  /** Acabado aplicado a las mallas pintadas. */
+  roughness?: number;
+  metalness?: number;
+  /** Rotaciones XYZ encadenadas (radianes) para dejar el modelo erguido. */
+  rotation?: [number, number, number][];
+  /** Nodos que no deben verse (peanas, focos, soportes de exhibición). */
+  hideNodes?: string[];
+  /** Escala extra sobre el encuadre automático. */
+  scale?: number;
+  /** Altura de cámara inicial en grados. */
+  cameraElevationDeg?: number;
+  /** Azimut de cámara inicial en grados. */
+  cameraAzimuthDeg?: number;
+  /** Multiplicador de distancia de cámara (zoom inicial). */
+  cameraDistanceFactor?: number;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -69,6 +98,7 @@ export interface Product {
   demoAudio?: { cleanUrl?: string; effectsUrl?: string; durationSec: number };
   model3dUrl?: string;
   meshColorVariants?: Record<string, string>;
+  model3dConfig?: Model3dConfig;
   isBundle: boolean;
   bundleItems?: { productId: string; variantId?: string; quantity: number }[];
   tags: string[];
