@@ -1,0 +1,282 @@
+"use client";
+
+// Buscador predictivo con patrón ARIA combobox/listbox.
+import clsx from "clsx";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { brands } from "@/data/brands";
+import { searchProducts, type MatchRange } from "@/lib/search";
+import { routes } from "@/lib/routes";
+import { useStore } from "@/store/useStore";
+import { ArrowRightIcon, CloseIcon, SearchIcon } from "@/components/icons";
+import { Price } from "@/components/ui/Price";
+
+function HighlightedText({ text, ranges }: { text: string; ranges: MatchRange[] }) {
+  if (ranges.length === 0) return <>{text}</>;
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+
+  ranges.forEach((range, index) => {
+    const start = Math.max(cursor, Math.min(range.start, text.length));
+    const end = Math.max(start, Math.min(range.end, text.length));
+    if (start > cursor) {
+      parts.push(<span key={`text-${index}`}>{text.slice(cursor, start)}</span>);
+    }
+    if (end > start) {
+      parts.push(
+        <mark
+          key={`mark-${index}`}
+          className="rounded-sm bg-accent/20 px-0.5 text-accent"
+        >
+          {text.slice(start, end)}
+        </mark>,
+      );
+    }
+    cursor = Math.max(cursor, end);
+  });
+
+  if (cursor < text.length) {
+    parts.push(<span key="tail">{text.slice(cursor)}</span>);
+  }
+  return <>{parts}</>;
+}
+
+export function HeaderSearch({
+  enableShortcut = false,
+  onNavigate,
+}: {
+  enableShortcut?: boolean;
+  onNavigate?: () => void;
+}) {
+  const { state } = useStore();
+  const router = useRouter();
+  const reactId = useId().replace(/:/g, "");
+  const inputId = `search-input-${reactId}`;
+  const listboxId = `search-listbox-${reactId}`;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  const results = useMemo(
+    () =>
+      searchProducts({
+        products: state.products,
+        brands,
+        query,
+        limit: 6,
+      }),
+    [state.products, query],
+  );
+
+  const trimmedQuery = query.trim();
+  const showPanel = open && trimmedQuery.length >= 2;
+  const activeResult = activeIndex >= 0 ? results[activeIndex] : undefined;
+
+  function close() {
+    setOpen(false);
+    setActiveIndex(-1);
+    onNavigate?.();
+  }
+
+  function goToSearch() {
+    if (!trimmedQuery) return;
+    router.push(routes.search(trimmedQuery));
+    close();
+  }
+
+  function goToProduct(slug: string) {
+    router.push(routes.product(slug));
+    close();
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!enableShortcut) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      if (!inputRef.current || inputRef.current.offsetParent === null) return;
+      event.preventDefault();
+      inputRef.current.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [enableShortcut]);
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      if (results.length > 0) {
+        setActiveIndex((current) => (current + 1) % results.length);
+      }
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
+      if (results.length > 0) {
+        setActiveIndex((current) => (current - 1 + results.length) % results.length);
+      }
+    } else if (event.key === "Enter") {
+      if (!trimmedQuery) return;
+      event.preventDefault();
+      if (activeResult) {
+        goToProduct(activeResult.product.slug);
+      } else {
+        goToSearch();
+      }
+    } else if (event.key === "Escape") {
+      if (showPanel) event.stopPropagation();
+      setOpen(false);
+      setActiveIndex(-1);
+    }
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full"
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+          setOpen(false);
+          setActiveIndex(-1);
+        }
+      }}
+    >
+      <label htmlFor={inputId} className="sr-only">
+        Buscar productos, marcas o SKU
+      </label>
+      <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="text"
+        value={query}
+        role="combobox"
+        aria-expanded={showPanel}
+        aria-controls={listboxId}
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        aria-activedescendant={
+          activeResult ? `${listboxId}-option-${activeResult.product.id}` : undefined
+        }
+        placeholder="Buscar productos, marcas o SKU…"
+        autoComplete="off"
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActiveIndex(-1);
+          setOpen(true);
+        }}
+        onFocus={() => {
+          if (trimmedQuery.length >= 2) setOpen(true);
+        }}
+        onKeyDown={handleKeyDown}
+        className="h-11 w-full rounded-md border border-border bg-surface pl-10 pr-10 text-sm text-text outline-none transition-colors duration-base ease-standard placeholder:text-text-muted hover:border-border-strong focus:border-accent/60 focus:bg-surface-2"
+      />
+      {query ? (
+        <button
+          type="button"
+          aria-label="Borrar búsqueda"
+          onClick={() => {
+            setQuery("");
+            setActiveIndex(-1);
+            inputRef.current?.focus();
+          }}
+          className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors duration-fast hover:bg-surface-2 hover:text-text"
+        >
+          <CloseIcon size={16} />
+        </button>
+      ) : null}
+
+      {showPanel ? (
+        <div className="absolute left-0 right-0 top-full z-modal mt-2 overflow-hidden rounded-xl border border-border bg-surface shadow-pop">
+          {results.length > 0 ? (
+            <ul
+              id={listboxId}
+              role="listbox"
+              aria-label="Sugerencias de productos"
+              className="max-h-[22rem] overflow-y-auto py-1"
+            >
+              {results.map((result, index) => (
+                <li
+                  key={result.product.id}
+                  id={`${listboxId}-option-${result.product.id}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => goToProduct(result.product.slug)}
+                  className={clsx(
+                    "flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors duration-fast",
+                    index === activeIndex ? "bg-surface-2" : "hover:bg-surface-2/70",
+                  )}
+                >
+                  <Image
+                    src={result.imageUrl}
+                    alt=""
+                    width={44}
+                    height={44}
+                    unoptimized
+                    className="size-11 shrink-0 rounded-md border border-border object-cover"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-text">
+                      <HighlightedText text={result.product.name} ranges={result.matchRanges} />
+                    </span>
+                    <span className="block truncate text-xs text-text-muted">
+                      {result.brandName} · {result.categoryName}
+                    </span>
+                  </span>
+                  <Price price={result.price} className="shrink-0 text-xs" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div
+              id={listboxId}
+              role="listbox"
+              aria-label="Sugerencias de productos"
+              className="px-4 py-6"
+            >
+              <p role="status" className="text-center text-sm text-text-muted">
+                Sin resultados para “{trimmedQuery}”.
+              </p>
+            </div>
+          )}
+
+          <Link
+            href={routes.search(trimmedQuery)}
+            onClick={close}
+            className="flex items-center justify-between border-t border-border px-4 py-3 text-sm font-medium text-accent transition-colors duration-fast hover:bg-surface-2"
+          >
+            Ver todos los resultados
+            <ArrowRightIcon size={16} />
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+}
