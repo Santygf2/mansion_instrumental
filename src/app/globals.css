@@ -230,25 +230,26 @@
 }
 
 /* ── Baile 3D autónomo de tarjetas ───────────────────────────────────────
-   Cuatro trayectorias asincrónicas de alta amplitud. Viven en su propia capa
-   (`.card-float-3d`) para que el hover/parallax nunca sobrescriba el transform
-   de la animación: cada capa compone su propio transform. */
+   Cuatro trayectorias asincrónicas de alta amplitud, en el nivel raíz del CSS
+   (fuera de cualquier @layer) para que Tailwind v4 no las purgue. La regla
+   `animation` se aplica inline en `.card-float-3d` desde ProductCard, con
+   duración y delay derivados del slug. Cada capa compone su propio transform. */
 @keyframes cardFloat3DA {
   0%,
   100% {
     transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
   }
   30% {
-    transform: translate3d(2px, -10px, 0) rotateX(3.5deg) rotateY(-4.5deg)
-      rotateZ(1.2deg);
+    transform: translate3d(5px, -12px, 0) rotateX(4.5deg) rotateY(-5.5deg)
+      rotateZ(1.5deg);
   }
   62% {
-    transform: translate3d(-1px, 4px, 0) rotateX(-3deg) rotateY(2.5deg)
-      rotateZ(-1deg);
+    transform: translate3d(-2px, 6px, 0) rotateX(-4deg) rotateY(3.5deg)
+      rotateZ(-1.2deg);
   }
   85% {
-    transform: translate3d(-4px, 7px, 0) rotateX(2deg) rotateY(4.5deg)
-      rotateZ(0.6deg);
+    transform: translate3d(-5px, 9px, 0) rotateX(2.5deg) rotateY(5.5deg)
+      rotateZ(0.8deg);
   }
 }
 
@@ -258,16 +259,16 @@
     transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
   }
   28% {
-    transform: translate3d(-3px, -9px, 0) rotateX(-3.5deg) rotateY(4.5deg)
-      rotateZ(-1.2deg);
+    transform: translate3d(-5px, -11px, 0) rotateX(-4.5deg) rotateY(5.5deg)
+      rotateZ(-1.5deg);
   }
   58% {
-    transform: translate3d(4px, 3px, 0) rotateX(2.5deg) rotateY(-3deg)
-      rotateZ(1deg);
+    transform: translate3d(5px, 4px, 0) rotateX(3.5deg) rotateY(-4.5deg)
+      rotateZ(1.2deg);
   }
   84% {
-    transform: translate3d(1px, 10px, 0) rotateX(-2deg) rotateY(4deg)
-      rotateZ(-0.6deg);
+    transform: translate3d(2px, 12px, 0) rotateX(-3deg) rotateY(5deg)
+      rotateZ(-0.8deg);
   }
 }
 
@@ -277,16 +278,16 @@
     transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
   }
   24% {
-    transform: translate3d(-4px, 6px, 0) rotateX(2.5deg) rotateY(-4.5deg)
-      rotateZ(-0.9deg);
+    transform: translate3d(-5px, 7px, 0) rotateX(3.5deg) rotateY(-5.5deg)
+      rotateZ(-1.2deg);
   }
   55% {
-    transform: translate3d(3px, -10px, 0) rotateX(-3.5deg) rotateY(1.5deg)
-      rotateZ(1.2deg);
+    transform: translate3d(5px, -12px, 0) rotateX(-4.5deg) rotateY(2.5deg)
+      rotateZ(1.5deg);
   }
   82% {
-    transform: translate3d(2px, -2px, 0) rotateX(1.5deg) rotateY(4.5deg)
-      rotateZ(-0.4deg);
+    transform: translate3d(3px, -3px, 0) rotateX(2.5deg) rotateY(5.5deg)
+      rotateZ(-0.6deg);
   }
 }
 
@@ -296,30 +297,17 @@
     transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
   }
   26% {
-    transform: translate3d(4px, 8px, 0) rotateX(-2deg) rotateY(3.5deg)
-      rotateZ(1deg);
+    transform: translate3d(5px, 10px, 0) rotateX(-3deg) rotateY(4.5deg)
+      rotateZ(1.2deg);
   }
   57% {
-    transform: translate3d(-2px, -10px, 0) rotateX(3.5deg) rotateY(-2deg)
-      rotateZ(-1.2deg);
+    transform: translate3d(-4px, -12px, 0) rotateX(4.5deg) rotateY(-3deg)
+      rotateZ(-1.5deg);
   }
   86% {
-    transform: translate3d(-4px, 1px, 0) rotateX(-1.5deg) rotateY(-4.5deg)
-      rotateZ(0.7deg);
+    transform: translate3d(-5px, 2px, 0) rotateX(-2.5deg) rotateY(-5.5deg)
+      rotateZ(0.9deg);
   }
-}
-
-@utility animate-card-float-3d-a {
-  animation: cardFloat3DA 4.5s ease-in-out infinite;
-}
-@utility animate-card-float-3d-b {
-  animation: cardFloat3DB 5.3s ease-in-out infinite;
-}
-@utility animate-card-float-3d-c {
-  animation: cardFloat3DC 6.2s ease-in-out infinite;
-}
-@utility animate-card-float-3d-d {
-  animation: cardFloat3DD 7.1s ease-in-out infinite;
 }
 
 /* Capa de flotación: transform propio, aislado del hover y del parallax. */
@@ -361,27 +349,22 @@
 @keyframes noteDrift {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8vh, 0) rotate(var(--note-rot-a, -25deg));
+    transform: translate3d(0, 10vh, 0) rotate(var(--rot, 0deg));
   }
-  9% {
+  10% {
     opacity: var(--note-opacity, 0.2);
   }
-  30% {
-    transform: translate3d(var(--note-drift-x, 45px), -30vh, 0)
-      rotate(var(--note-rot-a, -25deg));
-  }
-  55% {
-    opacity: var(--note-opacity, 0.2);
-    transform: translate3d(calc(var(--note-drift-x, 45px) * -0.55), -62vh, 0)
-      rotate(var(--note-rot-b, 25deg));
+  50% {
+    transform: translate3d(calc(var(--drift-x, 0px) * -0.4), -55vh, 0)
+      rotate(calc(var(--rot, 0deg) * -0.6));
   }
   88% {
     opacity: var(--note-opacity, 0.2);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--note-drift-x, 45px), -118vh, 0)
-      rotate(var(--note-rot-b, 25deg));
+    transform: translate3d(var(--drift-x, 0px), -120vh, 0)
+      rotate(var(--rot, 0deg));
   }
 }
 
@@ -397,7 +380,9 @@
 
 .studio-note {
   position: absolute;
-  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.25));
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.35));
   animation: noteDrift var(--note-duration, 20s) linear infinite;
   animation-delay: var(--note-delay, 0s);
   will-change: transform, opacity;
@@ -406,12 +391,12 @@
 /* Cuadrícula de micro-puntos: planos de profundidad tipo sala de estudio. */
 .studio-grid {
   background-image: radial-gradient(
-    rgba(245, 158, 11, 0.18) 1px,
+    rgba(255, 255, 255, 0.09) 1px,
     transparent 1px
   );
-  background-size: 26px 26px;
+  background-size: 24px 24px;
   background-position: center;
-  opacity: 0.55;
+  opacity: 0.7;
   mask-image: radial-gradient(ellipse at 50% 38%, #000 18%, transparent 78%);
   -webkit-mask-image: radial-gradient(
     ellipse at 50% 38%,
@@ -429,7 +414,7 @@
 /* ── Micro-parallax y profundidad focal ──────────────────────────────────
    El hook de scroll escribe --parallax-y; aquí se compone el transform. */
 .parallax-media {
-  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.14);
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.16);
   will-change: transform;
 }
 
@@ -457,10 +442,12 @@
   will-change: transform;
 }
 
-/* Las tarjetas dejan de bailar mientras el puntero las explora. */
+/* Las tarjetas dejan de bailar mientras el puntero las explora. La regla
+   `animation` va inline en el elemento, así que la pausa necesita !important
+   para imponerse al shorthand inline. */
 .product-card:hover .card-float-3d,
 .product-card:focus-within .card-float-3d {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 .product-grid-depth > * {

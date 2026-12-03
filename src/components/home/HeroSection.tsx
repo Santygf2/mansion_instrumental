@@ -22,7 +22,7 @@ export function HeroSection({ product }: { product: Product }) {
   const heroSpecs = product.specs.flatMap((group) => group.rows).slice(0, 4);
 
   usePointerTilt(tiltRef);
-  useScrollParallax(imageRef, { range: 34 });
+  useScrollParallax(imageRef, { range: 40, scale: 1.16 });
 
   return (
     <section className="relative overflow-hidden border-b border-border">

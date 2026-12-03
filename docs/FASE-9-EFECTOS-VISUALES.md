@@ -261,3 +261,30 @@ Chequeos manuales rápidos:
 - [x] `typecheck`, `lint` y `build` en verde.
 - [ ] **Commit de los cambios** (pendiente; el working tree sigue sin confirmar).
 - [ ] QA visual en navegador real (desktop y móvil) por el cliente.
+
+---
+
+## 9. Corrección de render (2026-12-03)
+
+La implementación inicial falló en navegador: un `<svg>` de clave de sol se renderizaba
+gigante y las animaciones no se aplicaban con fiabilidad en Tailwind v4. Se corrigió así:
+
+- **`StudioAtmosphere.tsx`**: se eliminaron los SVG dibujados a mano. Ahora son 48
+  partículas con glifos tipográficos (`𝄞 𝄢 ♩ ♪ ♫ ♬ 𝅗𝅥`) en `font-serif`, `fontSize`
+  18–34 px, `lineHeight: 1`, `userSelect: none`, opacidad 0.16–0.30, duraciones
+  12–22 s y delays negativos. `noteDrift` viaja de `+10vh` a `−120vh` usando
+  `--drift-x` y `--rot`.
+- **`globals.css`**: los cuatro `@keyframes cardFloat3DA–D` viven en el nivel raíz
+  (fuera de `@layer`). Amplitudes ±12 px vertical, ±5 px lateral, `rotateX ±4.5°`,
+  `rotateY ±5.5°`, `rotateZ ±1.5°`. La animación ya no usa utilidades `@utility`:
+  se aplica inline. La grilla de micro-puntos pasa a `rgba(255,255,255,0.09)` cada
+  24 px. La pausa por hover usa `!important` porque el shorthand `animation` es inline.
+- **`ProductCard.tsx`**: `animation` inline con duraciones 4.2 / 5.1 / 5.9 / 6.8 s y
+  delay negativo por slug; parallax de imagen ±32 px con `scale(1.16)`.
+- **`HeroSection.tsx`**: parallax ±40 px con `scale(1.16)`.
+- **`use-scroll-parallax.ts`**: escribe `--parallax-y` **y** `element.style.transform`
+  directo (con `scale` opcional) dentro de `requestAnimationFrame`, con listeners
+  pasivos de `scroll` y `resize`.
+
+Verificación: `typecheck`, `lint` y `build` en verde; 0 SVG en `StudioAtmosphere.tsx`;
+`cardFloat3DA–D` presentes en el CSS compilado.

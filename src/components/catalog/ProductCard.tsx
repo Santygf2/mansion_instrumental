@@ -21,11 +21,13 @@ import { useStore } from "@/store/useStore";
 import type { Product } from "@/types";
 import { StarRating } from "./StarRating";
 
-const FLOAT_3D_CLASSES = [
-  "animate-card-float-3d-a",
-  "animate-card-float-3d-b",
-  "animate-card-float-3d-c",
-  "animate-card-float-3d-d",
+// Trayectorias 3D con duraciones asincrónicas. La animación se aplica inline
+// en `.card-float-3d` para que Tailwind v4 no pueda purgarla ni sobreescribirla.
+const FLOAT_3D_ANIMATIONS = [
+  { name: "cardFloat3DA", duration: 4.2 },
+  { name: "cardFloat3DB", duration: 5.1 },
+  { name: "cardFloat3DC", duration: 5.9 },
+  { name: "cardFloat3DD", duration: 6.8 },
 ] as const;
 
 // Hash FNV-1a: mismo resultado en servidor y cliente (nunca Math.random).
@@ -55,14 +57,15 @@ export function ProductCard({
   const planeRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
-  // Parallax pronunciado de la imagen (±26px reales tras la escala 1.14).
-  useScrollParallax(mediaRef, { range: 26 });
+  // Parallax pronunciado de la imagen (±32px reales tras la escala 1.16).
+  useScrollParallax(mediaRef, { range: 32, scale: 1.16 });
   const wishlisted = selectIsInWishlist(state, product.id);
   const inCompare = state.compare.includes(product.id);
   const hash = slugHash(product.slug);
-  const floatClass =
-    FLOAT_3D_CLASSES[hash % FLOAT_3D_CLASSES.length] ?? "animate-card-float-3d-a";
-  const floatDelay = `-${((hash % 970) / 100).toFixed(2)}s`;
+  const float =
+    FLOAT_3D_ANIMATIONS[hash % FLOAT_3D_ANIMATIONS.length] ??
+    FLOAT_3D_ANIMATIONS[0];
+  const floatDelay = -((hash % 970) / 100);
   // Planos alternos: columnas/filas vecinas derivan en sentidos opuestos.
   const alternatePlane = ((index ?? hash) % 2) === 1;
   useScrollParallax(planeRef, {
@@ -299,7 +302,12 @@ export function ProductCard({
       {/* Capa 1: parallax inverso entre planos de la grilla. */}
       <div ref={planeRef} className="card-parallax-plane h-full">
         {/* Capa 2: flotación 3D autónoma; el hover la pausa sin pisarla. */}
-        <div className={clsx("card-float-3d h-full", floatClass)} style={{ animationDelay: floatDelay }}>
+        <div
+          className="card-float-3d h-full"
+          style={{
+            animation: `${float.name} ${float.duration}s ease-in-out ${floatDelay.toFixed(2)}s infinite`,
+          }}
+        >
           {/* Capa 3: chasis táctil, borde ámbar y sombra de foco. */}
           <article
             ref={surfaceRef}
