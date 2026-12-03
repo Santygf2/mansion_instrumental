@@ -107,10 +107,10 @@ export function MiniCart() {
         }
         className={clsx(
           hardwareOrbClass,
-          "inline-flex min-h-9 gap-2 overflow-visible px-1.5 text-text sm:min-h-11 sm:px-2 lg:px-2.5 lg:pr-4",
+          "action-sweep sweep-phase-3 inline-flex min-h-9 gap-2 overflow-visible px-1.5 text-text sm:min-h-11 sm:px-2 lg:px-2.5 lg:pr-4",
         )}
       >
-        <CartIcon size={20} className={hardwareIconClass} />
+        <CartIcon size={20} className={clsx(hardwareIconClass, "action-sweep-icon")} />
         {isHydrated ? (
           <span
             className={clsx(
@@ -124,10 +124,10 @@ export function MiniCart() {
           <Skeleton className="absolute -right-1.5 -top-1.5 z-10 size-4 rounded-full" />
         )}
         <span className="hidden flex-col items-start leading-tight lg:flex">
-          <span className="font-spec text-[9px] uppercase tracking-[0.16em] text-text-muted/80">
+          <span className="action-sweep-text font-spec text-[9px] uppercase tracking-[0.16em] text-text-muted/80">
             Carrito
           </span>
-          <span className="font-spec text-sm font-semibold text-text">
+          <span className="action-sweep-text font-spec text-sm font-semibold text-text">
             {isHydrated ? formatCOP(totals.subtotal) : <Skeleton className="h-4 w-20" />}
           </span>
         </span>

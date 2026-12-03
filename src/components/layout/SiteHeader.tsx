@@ -92,11 +92,11 @@ export function SiteHeader() {
                 href={routes.track}
                 className={clsx(
                   hardwareOrbClass,
-                  "hidden min-h-10 gap-2 px-3 text-text-muted lg:inline-flex",
+                  "action-sweep sweep-phase-1 hidden min-h-10 gap-2 px-3 text-text-muted lg:inline-flex",
                 )}
               >
-                <TruckIcon size={17} className={hardwareIconClass} />
-                <span className="font-spec text-[10px] font-semibold uppercase tracking-[0.14em]">
+                <TruckIcon size={17} className={clsx(hardwareIconClass, "action-sweep-icon")} />
+                <span className="action-sweep-text font-spec text-[10px] font-semibold uppercase tracking-[0.14em]">
                   Rastrear pedido
                 </span>
               </Link>
@@ -115,7 +115,7 @@ export function SiteHeader() {
                 }
                 className={clsx(
                   hardwareOrbClass,
-                  "inline-flex size-9 shrink-0 sm:size-11",
+                  "action-sweep sweep-phase-2 inline-flex size-9 shrink-0 sm:size-11",
                 )}
               >
                 <HeartIcon
@@ -123,6 +123,7 @@ export function SiteHeader() {
                   filled={isHydrated && wishlistCount > 0}
                   className={clsx(
                     hardwareIconClass,
+                    "action-sweep-icon",
                     isHydrated && wishlistCount > 0 && "text-amber-300",
                   )}
                 />

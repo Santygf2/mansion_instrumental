@@ -275,13 +275,13 @@ gigante y las animaciones no se aplicaban con fiabilidad en Tailwind v4. Se corr
   12–22 s y delays negativos. `noteDrift` viaja de `+10vh` a `−120vh` usando
   `--drift-x` y `--rot`.
 - **`globals.css`**: los cuatro `@keyframes cardFloat3DA–D` viven en el nivel raíz
-  (fuera de `@layer`). Amplitudes calibradas al −27% acumulado: ±8.7 px vertical,
-  ±3.6 px lateral, `rotateX ±3.2°`, `rotateY ±4°`, `rotateZ ±1.1°`. La animación ya
+  (fuera de `@layer`). Amplitudes calibradas al −34% acumulado: ±7.8 px vertical,
+  ±3.2 px lateral, `rotateX ±2.9°`, `rotateY ±3.6°`, `rotateZ ±1°`. La animación ya
   no usa utilidades `@utility`: se aplica inline. La grilla de micro-puntos pasa a
   `rgba(255,255,255,0.09)` cada 24 px. La pausa por hover usa `!important` porque
   el shorthand `animation` es inline.
-- **`ProductCard.tsx`**: `animation` inline con duraciones 5.6 / 6.8 / 7.9 / 9.1 s
-  (27% más pausadas) y delay negativo por slug; parallax de imagen ±32 px con
+- **`ProductCard.tsx`**: `animation` inline con duraciones 6.2 / 7.5 / 8.7 / 10 s
+  (34% más pausadas) y delay negativo por slug; parallax de imagen ±32 px con
   `scale(1.16)`.
 - **`HeroSection.tsx`**: parallax ±40 px con `scale(1.16)`.
 - **`use-scroll-parallax.ts`**: escribe `--parallax-y` **y** `element.style.transform`
@@ -360,4 +360,15 @@ versión definitiva. Sin cambios en parallax, hover focal ni notas del fondo.
   ±4→±3.6 px, `rotateX` ±3.6→±3.2°, `rotateY` ±4.5→±4°, `rotateZ` ±1.2→±1.1°
   (y el resto de valores escalados ×0.9: 4.9→4.4, 7.3→6.6, 2.8→2.5, 0.97→0.87…).
 - `ProductCard.tsx`: duraciones 5.1/6.2/7.2/8.3 s → 5.6/6.8/7.9/9.1 s.
+- Verificación: `npm run typecheck` y `npm run lint` en verde.
+
+### 10.5 Cuarta calibración de flotación −10% (2026-12-03, sesión `arregloMovimiento`)
+
+Nuevo recorte del 10% (total −34% acumulado) sobre 10.4. Sin cambios en parallax
+de scroll, hover focal ni notas del fondo.
+
+- `globals.css`: en `cardFloat3DA–D`, traslación vertical ±8.7→±7.8 px, lateral
+  ±3.6→±3.2 px, `rotateX` ±3.2→±2.9°, `rotateY` ±4→±3.6°, `rotateZ` ±1.1→±1°
+  (y el resto de valores escalados ×0.9: 4.4→4, 6.6→5.9, 2.5→2.2, 0.87→0.78…).
+- `ProductCard.tsx`: duraciones 5.6/6.8/7.9/9.1 s → 6.2/7.5/8.7/10 s.
 - Verificación: `npm run typecheck` y `npm run lint` en verde.

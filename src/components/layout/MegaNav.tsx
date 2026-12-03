@@ -369,7 +369,7 @@ export function MegaNav({ items }: { items: NavItem[] }) {
       onKeyDown={handleNavKeyDown}
     >
       <nav aria-label="Navegación principal" className="max-w-full">
-        <ul className="flex flex-nowrap items-center gap-0.5 rounded-full border border-white/12 bg-[#12151C]/88 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent px-1.5 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-2xl">
+        <ul className="flex flex-nowrap items-center gap-0.5 rounded-full border border-white/[0.16] bg-white/[0.045] bg-gradient-to-br from-white/[0.09] via-white/[0.02] to-transparent px-1.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.08),0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150">
           {items.map((item, index) => {
             const isOpen = openIndex === index;
             return (
@@ -392,17 +392,23 @@ export function MegaNav({ items }: { items: NavItem[] }) {
                   }}
                   onKeyDown={(event) => handleTriggerKeyDown(event, index)}
                   className={clsx(
-                    "group relative inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap rounded-full px-[clamp(0.4rem,0.55vw,0.75rem)] py-1.5 font-display text-[clamp(9px,0.7vw,11px)] font-semibold uppercase leading-none tracking-[0.07em] transition-all duration-base ease-standard",
+                    "dock-item group relative inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap rounded-full px-[clamp(0.4rem,0.55vw,0.75rem)] py-1.5 font-display text-[clamp(9px,0.7vw,11px)] font-semibold uppercase leading-none tracking-[0.07em] transition-all duration-base ease-standard",
                     item.kind === "offers"
-                      ? "text-offer hover:bg-offer/10 hover:text-amber-200 hover:shadow-[0_0_18px_rgba(249,115,22,0.28),inset_0_1px_0_rgba(255,255,255,0.14)]"
-                      : "text-text-muted hover:bg-white/[0.06] hover:text-amber-200 hover:shadow-[0_0_18px_rgba(245,158,11,0.26),inset_0_1px_0_rgba(255,255,255,0.14)]",
+                      ? "text-offer hover:bg-offer/[0.14] hover:text-amber-100 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.32),0_0_18px_rgba(249,115,22,0.28)]"
+                      : "text-text-muted hover:bg-white/[0.09] hover:text-amber-100 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.34),0_0_18px_rgba(245,158,11,0.24)]",
                     isOpen &&
                       (item.kind === "offers"
-                        ? "bg-offer/10 text-amber-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_20px_rgba(249,115,22,0.24)]"
-                        : "bg-amber-400/10 text-amber-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_0_20px_rgba(245,158,11,0.26)]"),
+                        ? "bg-offer/[0.14] text-amber-100 shadow-[inset_0_1px_1px_rgba(255,255,255,0.32),0_0_20px_rgba(249,115,22,0.26)]"
+                        : "bg-amber-300/[0.15] text-amber-100 shadow-[inset_0_1px_1px_rgba(255,255,255,0.34),0_0_20px_rgba(245,158,11,0.26)]"),
                   )}
                 >
-                  <span>{item.kind === "offers" ? "Ofertas" : item.name}</span>
+                  <span
+                    className={
+                      item.kind === "offers" ? "dock-sweep-offer" : "dock-sweep-text"
+                    }
+                  >
+                    {item.kind === "offers" ? "Ofertas" : item.name}
+                  </span>
                   <span
                     aria-hidden="true"
                     className={clsx(

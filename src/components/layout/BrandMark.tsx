@@ -1,10 +1,13 @@
 "use client";
 
-// Lockup de la marca: emblema sobre placa de hardware + wordmark display con
-// revelado luminoso. Usa public/images/brand/logo.png y, si el archivo no
-// existe (o falla al cargar), cae con elegancia al emblema vectorial en
-// relieve ámbar. El halo, el barrido especular y el pulso del lockup viven en
-// globals.css (clases brand-*), siempre activos.
+// Lockup de la marca: emblema flotante + wordmark display. Sin placa ni caja
+// oscura detrás del isotipo: el símbolo respira directamente sobre el halo
+// cálido y la atmósfera del estudio. Un haz de luz continuo recorre el lockup
+// de izquierda a derecha cada 4.2s: MANSIÓN pasa de blanco translúcido a blanco
+// puro, INSTRUMENTAL de ámbar tenue a oro intenso y el emblema recupera su
+// brillo blanco-ámbar con el mismo ritmo. Usa public/images/brand/logo.png y,
+// si falla, cae al emblema vectorial en relieve ámbar. La coreografía vive en
+// globals.css (clases brand-*), siempre activa.
 import clsx from "clsx";
 import Image from "next/image";
 import { useState } from "react";
@@ -26,32 +29,21 @@ export function BrandMark({
         className,
       )}
     >
-      {/* Halo cálido detrás de la placa 3D: respira al ritmo del lockup. */}
+      {/* Halo cálido detrás del emblema: respira al ritmo del barrido. */}
       <span
         aria-hidden="true"
-        className="brand-halo pointer-events-none absolute left-0 top-1 size-14 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.6),rgba(245,158,11,0.12)_48%,transparent_72%)] blur-xl"
+        className="brand-halo pointer-events-none absolute left-1 top-1/2 -mt-9 size-18 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.55),rgba(245,158,11,0.12)_48%,transparent_72%)] blur-xl"
+      />
+      <span
+        aria-hidden="true"
+        className="brand-halo pointer-events-none absolute left-3 top-1/2 -mt-5 size-11 rounded-full bg-[radial-gradient(circle,rgba(255,236,200,0.5),transparent_70%)] blur-lg"
       />
 
-      <span
-        className={clsx(
-          "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg",
-          "border border-white/10 border-t-white/25 bg-gradient-to-b from-white/[0.09] to-white/[0.01]",
-          "px-2 py-1.5",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-2px_4px_rgba(0,0,0,0.55),0_4px_12px_-6px_rgba(0,0,0,0.85),0_0_16px_rgba(245,158,11,0.14)]",
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(245,158,11,0.26),transparent_68%)]"
-        />
-        <span
-          aria-hidden="true"
-          className="brand-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-        />
+      <span className="brand-emblem relative inline-flex shrink-0 items-center justify-center leading-none">
         {failed ? (
           <LogoIcon
-            size={22}
-            className="relative text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.55)]"
+            size={24}
+            className="brand-emblem-icon relative text-amber-300"
           />
         ) : (
           <Image
@@ -62,16 +54,22 @@ export function BrandMark({
             unoptimized
             loading={eager ? "eager" : "lazy"}
             onError={() => setFailed(true)}
-            className="relative h-6 w-auto object-contain brightness-0 invert drop-shadow-[0_0_6px_rgba(245,158,11,0.35)]"
+            className="brand-emblem-img relative h-6 w-auto object-contain brightness-0 invert"
+          />
+        )}
+        {failed ? null : (
+          <span
+            aria-hidden="true"
+            className="brand-emblem-sheen pointer-events-none absolute inset-0"
           />
         )}
       </span>
 
       <span className="relative hidden flex-col justify-center leading-none min-[351px]:flex">
-        <span className="brand-wordmark bg-gradient-to-r from-white via-amber-100 to-white bg-[length:220%_100%] bg-clip-text font-display text-base font-bold uppercase tracking-[0.09em] text-transparent drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] sm:text-xl sm:tracking-[0.11em]">
+        <span className="brand-wordmark-main font-display text-base font-bold uppercase tracking-[0.09em] sm:text-xl sm:tracking-[0.11em]">
           Mansión
         </span>
-        <span className="mt-1 font-spec text-[8px] font-semibold uppercase tracking-[0.24em] text-amber-300/95 sm:text-[10px] sm:tracking-[0.3em]">
+        <span className="brand-wordmark-sub mt-1 font-spec text-[8px] font-semibold uppercase tracking-[0.24em] sm:text-[10px] sm:tracking-[0.3em]">
           Instrumental
         </span>
       </span>

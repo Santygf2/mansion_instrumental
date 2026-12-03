@@ -1,0 +1,53 @@
+# Entorno y Fase 1 automatizada
+Fecha: 2026-12-03T13:22:27-05:00
+Node: v26.13.1
+npm: 11.20.0
+Git HEAD: 2a565ffa089d5dd663335964368594571d22d831
+
+## npm audit --omit=dev
+found 0 vulnerabilities
+
+## npm audit
+found 0 vulnerabilities
+
+## npx tsc --noEmit
+exit=0
+
+## npm run lint
+
+> mansion-instrumental@0.1.0 lint
+> eslint
+
+exit=0
+
+## npm outdated
+Package                  Current    Wanted   Latest  Location                             Depended by
+@tailwindcss/turbopack     4.3.3     4.3.3    4.3.5  node_modules/@tailwindcss/turbopack  mansion-instrumental
+@types/node             20.19.43  20.19.43  26.6.11  node_modules/@types/node             mansion-instrumental
+eslint                    9.39.5    9.39.5  10.16.0  node_modules/eslint                  mansion-instrumental
+eslint-config-next        16.4.6    16.4.6   16.5.0  node_modules/eslint-config-next      mansion-instrumental
+next                      16.4.6    16.4.6   16.5.0  node_modules/next                    mansion-instrumental
+react                     19.3.0    19.3.0   19.3.1  node_modules/react                   mansion-instrumental
+react-dom                 19.3.0    19.3.0   19.3.1  node_modules/react-dom               mansion-instrumental
+tailwindcss                4.3.3     4.3.3    4.3.5  node_modules/tailwindcss             mansion-instrumental
+typescript                 5.9.3     5.9.3    7.0.2  node_modules/typescript              mansion-instrumental
+
+## Herramientas opcionales
+gitleaks: NO INSTALADO
+trufflehog: NO INSTALADO
+semgrep: NO INSTALADO
+osv-scanner: NO INSTALADO
+playwright: NO INSTALADO
+
+## Archivos .env
+ls: no se puede acceder a '.env*': No existe el archivo o directorio
+
+## package.json scripts
+{
+  "dev": "next dev",
+  "build": "next build",
+  "start": "next start",
+  "lint": "eslint",
+  "typecheck": "tsc --noEmit",
+  "check:assets": "node scripts/check-assets.mjs"
+}

@@ -24,10 +24,10 @@ import { StarRating } from "./StarRating";
 // Trayectorias 3D con duraciones asincrónicas. La animación se aplica inline
 // en `.card-float-3d` para que Tailwind v4 no pueda purgarla ni sobreescribirla.
 const FLOAT_3D_ANIMATIONS = [
-  { name: "cardFloat3DA", duration: 5.6 },
-  { name: "cardFloat3DB", duration: 6.8 },
-  { name: "cardFloat3DC", duration: 7.9 },
-  { name: "cardFloat3DD", duration: 9.1 },
+  { name: "cardFloat3DA", duration: 6.2 },
+  { name: "cardFloat3DB", duration: 7.5 },
+  { name: "cardFloat3DC", duration: 8.7 },
+  { name: "cardFloat3DD", duration: 10 },
 ] as const;
 
 // Hash FNV-1a: mismo resultado en servidor y cliente (nunca Math.random).

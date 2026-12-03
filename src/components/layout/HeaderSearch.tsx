@@ -230,19 +230,22 @@ export function HeaderSearch({
           tabIndex={expanded ? -1 : undefined}
           className={clsx(
             hardwarePillClass,
-            "inline-flex h-9 items-center gap-2 px-2.5 text-text-muted sm:h-10 sm:px-3.5",
+            "action-sweep inline-flex h-9 items-center gap-2 px-2.5 text-text-muted sm:h-10 sm:px-3.5",
             expanded && "pointer-events-none opacity-0",
           )}
         >
-          <SearchIcon size={18} className={clsx(hardwareIconClass, "shrink-0")} />
-          <span className="hidden font-display text-[10px] font-semibold uppercase tracking-[0.16em] md:inline">
+          <SearchIcon
+            size={18}
+            className={clsx(hardwareIconClass, "action-sweep-icon shrink-0")}
+          />
+          <span className="action-sweep-text hidden font-display text-[10px] font-semibold uppercase tracking-[0.16em] md:inline">
             Buscar
           </span>
           <kbd
             aria-hidden="true"
-            className="hidden items-center rounded-full border border-white/10 border-t-white/20 bg-white/[0.04] px-1.5 py-0.5 font-spec text-[9px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.6)] md:inline-flex"
+            className="hidden items-center rounded-full border border-white/[0.06] border-t-white/[0.1] bg-white/[0.03] px-1.5 py-0.5 font-spec text-[9px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.6)] md:inline-flex"
           >
-            ⌘K
+            <span className="action-sweep-text">⌘K</span>
           </kbd>
         </button>
       ) : null}
@@ -259,11 +262,11 @@ export function HeaderSearch({
           </label>
           <div
             className={clsx(
-              "group relative border shadow-inner",
+              "group relative border",
               "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
               capsule
-                ? "rounded-full border-amber-400/35 bg-[#12151C]/95 backdrop-blur-2xl shadow-[0_18px_44px_-20px_rgba(0,0,0,0.95),0_0_24px_rgba(245,158,11,0.16),inset_0_1px_0_rgba(255,255,255,0.12)] focus-within:border-amber-400/70 focus-within:shadow-[0_18px_44px_-18px_rgba(0,0,0,1),0_0_30px_rgba(245,158,11,0.22),inset_0_1px_0_rgba(255,255,255,0.16)]"
-                : "rounded-xl border-white/10 bg-[#14171D]/[0.90] hover:border-white/20 focus-within:border-amber-400/60 focus-within:bg-[#171A20] focus-within:shadow-[0_0_20px_rgba(245,158,11,0.15),inset_0_2px_6px_rgba(0,0,0,0.55)]",
+                ? "rounded-full border-white/[0.03] bg-white/[0.015] bg-gradient-to-br from-white/[0.03] via-white/[0.005] to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_18px_44px_-20px_rgba(0,0,0,0.65)] backdrop-blur-xl backdrop-saturate-150 focus-within:border-amber-300/40 focus-within:bg-white/[0.03] focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_18px_44px_-18px_rgba(0,0,0,0.65),0_0_26px_rgba(245,158,11,0.14)]"
+                : "rounded-xl border-white/[0.14] bg-white/[0.05] bg-gradient-to-br from-white/[0.08] via-white/[0.02] to-transparent shadow-[inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl backdrop-saturate-150 hover:border-white/25 focus-within:border-amber-300/60 focus-within:bg-white/[0.07] focus-within:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_0_22px_rgba(245,158,11,0.16)]",
             )}
           >
             <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted transition-colors duration-fast group-focus-within:text-amber-300/90" />
@@ -299,7 +302,7 @@ export function HeaderSearch({
             {enableShortcut && !query ? (
               <kbd
                 aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded-md border border-white/10 border-t-white/20 bg-white/[0.04] px-1.5 py-0.5 font-spec text-[10px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.6)] sm:inline-flex"
+                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded-md border border-white/[0.06] border-t-white/[0.1] bg-white/[0.03] px-1.5 py-0.5 font-spec text-[10px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.6)] sm:inline-flex"
               >
                 ⌘K
               </kbd>

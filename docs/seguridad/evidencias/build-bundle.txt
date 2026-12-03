@@ -1,0 +1,39 @@
+# Evidencia en artefactos del build de producción
+
+## Rutas construidas (npm run build)
+Incluye /admin y /dev como páginas estáticas ○ accesibles en producción.
+
+### Entradas del manifiesto
+/(checkout)/checkout/confirmacion/[reference]/page -> /checkout/confirmacion/[reference]
+/(checkout)/checkout/page -> /checkout
+/favicon.ico/route -> /favicon.ico
+/_global-error/page -> /_global-error
+/_not-found/page -> /_not-found
+/(tienda)/admin/page -> /admin
+/(tienda)/catalogo/[categoria]/page -> /catalogo/[categoria]
+/(tienda)/catalogo/[categoria]/[subcategoria]/page -> /catalogo/[categoria]/[subcategoria]
+/(tienda)/catalogo/page -> /catalogo
+/(tienda)/comparar/page -> /comparar
+/(tienda)/dev/page -> /dev
+/(tienda)/favoritos/page -> /favoritos
+/(tienda)/marcas/page -> /marcas
+/(tienda)/marcas/[slug]/page -> /marcas/[slug]
+/(tienda)/ofertas/page -> /ofertas
+/(tienda)/page -> /
+/(tienda)/postventa/page -> /postventa
+/(tienda)/producto/[slug]/page -> /producto/[slug]
+/(tienda)/rastreo/page -> /rastreo
+/(tienda)/setups/[slug]/page -> /setups/[slug]
+
+## Código fijo de verificación en el bundle cliente
+.next/static/chunks/36z5sfz2osez1.js:isabled:!I,onClick:()=>B("verify",()=>w.verifyPostsale("cliente@demo.com","123456")),className:"inline-
+
+## Correos de clientes semilla en el bundle cliente
+.next/static/chunks/056_7hxztsluk.js:"andres.restrepo@demo.com"
+.next/static/chunks/056_7hxztsluk.js:"camila.ortiz@demo.com"
+.next/static/chunks/056_7hxztsluk.js:"juan.pineda@demo.com"
+.next/static/chunks/056_7hxztsluk.js:"laura.gomez@demo.com"
+
+## Tarjetas de prueba en el bundle cliente
+.next/static/chunks/1nul1gq3xbaso.js:4111 1111 1111 1111
+.next/static/chunks/1nul1gq3xbaso.js:4242 4242 4242 4242
