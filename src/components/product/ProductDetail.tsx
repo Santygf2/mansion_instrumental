@@ -73,10 +73,14 @@ export function ProductDetail({ slug }: { slug: string }) {
     const header = document.querySelector("header");
     if (!header) return;
     const root = document.documentElement;
+    // El header flotante vive a `top: 0.75rem`: su borde inferior real es la
+    // altura más ese hueco, no solo la altura de la caja.
+    const stickyTop =
+      Number.parseFloat(window.getComputedStyle(header).top) || 0;
     const update = () => {
       root.style.setProperty(
         "--header-offset",
-        `${Math.round(header.getBoundingClientRect().height)}px`,
+        `${Math.round(header.getBoundingClientRect().height + stickyTop)}px`,
       );
     };
     update();

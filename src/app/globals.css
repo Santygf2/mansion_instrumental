@@ -431,13 +431,157 @@
   transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.15) !important;
 }
 
+/* La perspectiva vive como propiedad en el escenario para que los satélites
+   con translateZ se proyecten de verdad al inclinarse con el cursor. */
 .hero-tilt {
-  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
-    rotateY(var(--tilt-y, 0deg))
+  perspective: 1100px;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
     translate3d(var(--tilt-shift-x, 0px), var(--tilt-shift-y, 0px), 0);
   transform-style: preserve-3d;
   transition: transform 260ms var(--ease-standard);
   will-change: transform;
+}
+
+/* ── Satélites 3D del Hero ────────────────────────────────────────────────
+   Micro-levitación autónoma y asíncrona. La posición/profundidad la decide
+   el componente (translateZ en el wrapper); estas animaciones mueven solo la
+   tarjeta interior para no pisar ese plano Z. */
+@keyframes satelliteFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-1.5px, -6px, 0) rotate(-0.45deg);
+  }
+}
+
+@keyframes satelliteFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(2px, -4.5px, 0) rotate(0.4deg);
+  }
+}
+
+@keyframes satelliteFloatC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-2px, -5.5px, 0) rotate(-0.3deg);
+  }
+}
+
+@keyframes satelliteFloatD {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(1.5px, -7px, 0) rotate(0.5deg);
+  }
+}
+
+.satellite-float-a {
+  animation: satelliteFloatA 6.4s var(--ease-standard) -1.3s infinite;
+}
+.satellite-float-b {
+  animation: satelliteFloatB 7.6s var(--ease-standard) -2.9s infinite;
+}
+.satellite-float-c {
+  animation: satelliteFloatC 8.8s var(--ease-standard) -0.7s infinite;
+}
+.satellite-float-d {
+  animation: satelliteFloatD 10.1s var(--ease-standard) -4.1s infinite;
+}
+
+/* ── Revelado luminoso de la marca ────────────────────────────────────────
+   El lockup alterna entre vidrio tenue y destello blanco-ámbar, con halo
+   respirando y un barrido especular sobre la placa. Cinco segundos y medio
+   de bucle continuo; todo en el nivel raíz para que Tailwind v4 lo conserve. */
+@keyframes brandShimmerGlow {
+  0%,
+  100% {
+    opacity: 0.8;
+    filter: saturate(0.86) brightness(0.9);
+  }
+  38% {
+    opacity: 1;
+    filter: saturate(1.12) brightness(1.12)
+      drop-shadow(0 0 6px rgba(245, 158, 11, 0.45));
+  }
+  52% {
+    opacity: 1;
+    filter: saturate(1.25) brightness(1.28)
+      drop-shadow(0 0 12px rgba(251, 191, 36, 0.6));
+  }
+  70% {
+    opacity: 0.88;
+    filter: saturate(0.96) brightness(1)
+      drop-shadow(0 0 4px rgba(245, 158, 11, 0.3));
+  }
+}
+
+@keyframes brandHaloPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes brandSheenSweep {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translateX(-200%) skewX(-18deg);
+  }
+  62% {
+    opacity: 0.7;
+  }
+  78% {
+    opacity: 0;
+    transform: translateX(360%) skewX(-18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(360%) skewX(-18deg);
+  }
+}
+
+@keyframes brandWordmarkShimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.brand-lockup {
+  animation: brandShimmerGlow 5.5s ease-in-out infinite;
+  will-change: filter, opacity;
+}
+.brand-halo {
+  animation: brandHaloPulse 5.5s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.brand-sheen {
+  animation: brandSheenSweep 5.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.brand-wordmark {
+  animation: brandWordmarkShimmer 5.5s ease-in-out infinite;
 }
 
 /* Capas de transformación separadas:

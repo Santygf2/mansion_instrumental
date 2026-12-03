@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
-import { Container } from "@/components/ui/Container";
 import { Price } from "@/components/ui/Price";
 import type { CategoryNavItem, NavItem, NavProduct } from "@/lib/nav";
 import { getStockStatus } from "@/lib/stock";
@@ -360,7 +359,7 @@ export function MegaNav({ items }: { items: NavItem[] }) {
   return (
     <div
       ref={navRef}
-      className="relative hidden border-t border-white/[0.06] lg:block"
+      className="pointer-events-auto relative mx-auto mt-2.5 hidden w-fit max-w-full lg:block"
       onMouseLeave={scheduleClose}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) {
@@ -369,74 +368,80 @@ export function MegaNav({ items }: { items: NavItem[] }) {
       }}
       onKeyDown={handleNavKeyDown}
     >
-      <Container>
-        <nav aria-label="Navegación principal">
-          <ul className="flex items-center justify-between gap-x-0 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:gap-x-2">
-            {items.map((item, index) => {
-              const isOpen = openIndex === index;
-              return (
-                <li
-                  key={item.name}
-                  onMouseEnter={() => scheduleOpen(index)}
-                  className="shrink-0"
+      <nav aria-label="Navegación principal" className="max-w-full">
+        <ul className="flex flex-nowrap items-center gap-0.5 rounded-full border border-white/12 bg-[#12151C]/88 bg-gradient-to-b from-white/[0.06] via-transparent to-transparent px-1.5 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-2xl">
+          {items.map((item, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <li
+                key={item.name}
+                onMouseEnter={() => scheduleOpen(index)}
+                className="shrink-0"
+              >
+                <button
+                  ref={(node) => {
+                    triggerRefs.current[index] = node;
+                  }}
+                  type="button"
+                  aria-haspopup="true"
+                  aria-expanded={isOpen}
+                  aria-controls={PANEL_ID}
+                  onClick={() => {
+                    clearTimers();
+                    setOpenIndex((current) => (current === index ? null : index));
+                  }}
+                  onKeyDown={(event) => handleTriggerKeyDown(event, index)}
+                  className={clsx(
+                    "group relative inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap rounded-full px-[clamp(0.4rem,0.55vw,0.75rem)] py-1.5 font-display text-[clamp(9px,0.7vw,11px)] font-semibold uppercase leading-none tracking-[0.07em] transition-all duration-base ease-standard",
+                    item.kind === "offers"
+                      ? "text-offer hover:bg-offer/10 hover:text-amber-200 hover:shadow-[0_0_18px_rgba(249,115,22,0.28),inset_0_1px_0_rgba(255,255,255,0.14)]"
+                      : "text-text-muted hover:bg-white/[0.06] hover:text-amber-200 hover:shadow-[0_0_18px_rgba(245,158,11,0.26),inset_0_1px_0_rgba(255,255,255,0.14)]",
+                    isOpen &&
+                      (item.kind === "offers"
+                        ? "bg-offer/10 text-amber-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_20px_rgba(249,115,22,0.24)]"
+                        : "bg-amber-400/10 text-amber-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_0_20px_rgba(245,158,11,0.26)]"),
+                  )}
                 >
-                  <button
-                    ref={(node) => {
-                      triggerRefs.current[index] = node;
-                    }}
-                    type="button"
-                    aria-haspopup="true"
-                    aria-expanded={isOpen}
-                    aria-controls={PANEL_ID}
-                    onClick={() => {
-                      clearTimers();
-                      setOpenIndex((current) => (current === index ? null : index));
-                    }}
-                    onKeyDown={(event) => handleTriggerKeyDown(event, index)}
+                  <span>{item.kind === "offers" ? "Ofertas" : item.name}</span>
+                  <span
+                    aria-hidden="true"
                     className={clsx(
-                      "group relative inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-lg bg-white/[0.02] px-1.5 py-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.07em] transition-all duration-base ease-standard xl:px-2 xl:text-[12px]",
+                      "pointer-events-none absolute inset-x-3 -bottom-0.5 h-px rounded-full transition-[transform,opacity] duration-base ease-standard",
                       item.kind === "offers"
-                        ? "text-offer hover:bg-offer/10 hover:text-amber-300"
-                        : "text-text-muted hover:bg-white/[0.05] hover:text-amber-300",
-                      isOpen &&
-                        (item.kind === "offers"
-                          ? "bg-offer/10 text-offer"
-                          : "bg-white/[0.05] text-text"),
+                        ? "bg-gradient-to-r from-transparent via-orange-400 to-transparent shadow-[0_0_10px_rgba(249,115,22,0.8)]"
+                        : "bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_10px_rgba(245,158,11,0.8)]",
+                      isOpen
+                        ? "scale-x-100 opacity-100"
+                        : "scale-x-50 opacity-0 group-hover:scale-x-100 group-hover:opacity-100 group-focus-visible:scale-x-100 group-focus-visible:opacity-100",
                     )}
-                  >
-                    <span>{item.kind === "offers" ? "Ofertas" : item.name}</span>
-                    <span
-                      aria-hidden="true"
-                      className={clsx(
-                        "pointer-events-none absolute inset-x-1.5 -bottom-px h-[2px] rounded-full transition-[transform,opacity] duration-base ease-standard xl:inset-x-2",
-                        item.kind === "offers"
-                          ? "bg-gradient-to-r from-transparent via-orange-400 to-transparent shadow-[0_0_10px_rgba(249,115,22,0.8)]"
-                          : "bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_10px_rgba(245,158,11,0.8)]",
-                        isOpen
-                          ? "scale-x-100 opacity-100"
-                          : "scale-x-50 opacity-0 group-hover:scale-x-100 group-hover:opacity-100 group-focus-visible:scale-x-100 group-focus-visible:opacity-100",
-                      )}
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </Container>
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
       <div
         id={PANEL_ID}
         hidden={openIndex === null}
-        className="absolute inset-x-0 top-full z-modal border-t border-white/[0.06] border-b border-white/10 bg-[#0F1115]/[0.98] shadow-[0_36px_70px_-30px_rgba(0,0,0,1)] backdrop-blur-xl"
+        className="absolute left-1/2 top-full z-modal w-[min(72rem,calc(100vw-2.5rem))] -translate-x-1/2 pt-3"
       >
-        {openItem ? (
-          <Container className="py-6">
-            <div key={openItem.name} ref={panelRef} className="animate-menu-in">
+        <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#12151C]/[0.96] shadow-[0_36px_80px_-30px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent"
+          />
+          {openItem ? (
+            <div
+              key={openItem.name}
+              ref={panelRef}
+              className="animate-menu-in px-5 py-6 sm:px-7"
+            >
               <PanelContent item={openItem} onNavigate={closePanel} />
             </div>
-          </Container>
-        ) : null}
+          ) : null}
+        </div>
       </div>
     </div>
   );

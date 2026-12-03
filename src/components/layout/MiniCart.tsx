@@ -14,7 +14,7 @@ import { routes } from "@/lib/routes";
 import { useNow } from "@/lib/use-now";
 import { selectCartCount, selectCartLines, selectCartTotals } from "@/store/selectors";
 import { useStore } from "@/store/useStore";
-import { hardwareButtonClass, hardwareIconClass, ledBadgeClass } from "./header-styles";
+import { hardwareIconClass, hardwareOrbClass, ledBadgeClass } from "./header-styles";
 import { useUi } from "./UiProvider";
 
 const POPOVER_ID = "mini-cart-popover";
@@ -106,8 +106,8 @@ export function MiniCart() {
             : "Carrito de compras"
         }
         className={clsx(
-          hardwareButtonClass,
-          "inline-flex min-h-10 gap-2 overflow-visible pl-2.5 pr-4 text-text sm:min-h-11",
+          hardwareOrbClass,
+          "inline-flex min-h-9 gap-2 overflow-visible px-1.5 text-text sm:min-h-11 sm:px-2 lg:px-2.5 lg:pr-4",
         )}
       >
         <CartIcon size={20} className={hardwareIconClass} />

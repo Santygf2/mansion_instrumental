@@ -12,6 +12,7 @@ import { routes } from "@/lib/routes";
 import { useStore } from "@/store/useStore";
 import { ArrowRightIcon, CloseIcon, SearchIcon } from "@/components/icons";
 import { Price } from "@/components/ui/Price";
+import { hardwareIconClass, hardwarePillClass } from "./header-styles";
 
 function HighlightedText({ text, ranges }: { text: string; ranges: MatchRange[] }) {
   if (ranges.length === 0) return <>{text}</>;
@@ -46,19 +47,27 @@ function HighlightedText({ text, ranges }: { text: string; ranges: MatchRange[] 
 export function HeaderSearch({
   enableShortcut = false,
   onNavigate,
+  variant = "inline",
 }: {
   enableShortcut?: boolean;
   onNavigate?: () => void;
+  // "capsule": el buscador vive en una píldora compacta del header flotante y
+  // despliega el input al pulsar (o con ⌘K / Ctrl+K / "/"). "inline": el
+  // buscador clásico del drawer móvil, siempre visible.
+  variant?: "inline" | "capsule";
 }) {
   const { state } = useStore();
   const router = useRouter();
   const reactId = useId().replace(/:/g, "");
   const inputId = `search-input-${reactId}`;
   const listboxId = `search-listbox-${reactId}`;
+  const capsule = variant === "capsule";
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(!capsule);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const results = useMemo(
@@ -76,10 +85,20 @@ export function HeaderSearch({
   const showPanel = open && trimmedQuery.length >= 2;
   const activeResult = activeIndex >= 0 ? results[activeIndex] : undefined;
 
+  function collapse() {
+    setExpanded(false);
+    setOpen(false);
+    setActiveIndex(-1);
+    window.requestAnimationFrame(() => triggerRef.current?.focus());
+  }
+
   function close() {
     setOpen(false);
     setActiveIndex(-1);
     onNavigate?.();
+    // Navegar no devuelve el foco a la cápsula: el foco sigue al nuevo
+    // contenido. Escape, en cambio, sí lo restaura con collapse().
+    if (capsule) setExpanded(false);
   }
 
   function goToSearch() {
@@ -93,17 +112,26 @@ export function HeaderSearch({
     close();
   }
 
+  // Al abrir la cápsula, el foco entra en el input sin que el usuario tenga
+  // que hacer un segundo clic.
   useEffect(() => {
-    if (!open) return;
+    if (!capsule || !expanded) return;
+    const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [capsule, expanded]);
+
+  useEffect(() => {
+    if (!open && !expanded) return;
     const handlePointerDown = (event: MouseEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setActiveIndex(-1);
+        if (capsule) setExpanded(false);
       }
     };
     document.addEventListener("mousedown", handlePointerDown);
     return () => document.removeEventListener("mousedown", handlePointerDown);
-  }, [open]);
+  }, [open, expanded, capsule]);
 
   useEffect(() => {
     if (!enableShortcut) return;
@@ -130,13 +158,20 @@ export function HeaderSearch({
         }
       }
 
-      if (!inputRef.current || inputRef.current.offsetParent === null) return;
       event.preventDefault();
+
+      if (capsule) {
+        setExpanded(true);
+        window.requestAnimationFrame(() => inputRef.current?.focus());
+        return;
+      }
+
+      if (!inputRef.current || inputRef.current.offsetParent === null) return;
       inputRef.current.focus();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [enableShortcut]);
+  }, [enableShortcut, capsule]);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
@@ -161,6 +196,12 @@ export function HeaderSearch({
       }
     } else if (event.key === "Escape") {
       if (showPanel) event.stopPropagation();
+      if (capsule) {
+        event.preventDefault();
+        setQuery("");
+        collapse();
+        return;
+      }
       setOpen(false);
       setActiveIndex(-1);
     }
@@ -169,78 +210,126 @@ export function HeaderSearch({
   return (
     <div
       ref={containerRef}
-      className="relative w-full"
+      className={clsx("relative", !capsule && "w-full")}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) {
           setOpen(false);
           setActiveIndex(-1);
+          if (capsule) setExpanded(false);
         }
       }}
     >
-      <label htmlFor={inputId} className="sr-only">
-        Buscar productos, marcas o SKU
-      </label>
-      <div
-        className={clsx(
-          "group relative rounded-xl border border-white/10 bg-[#14171D]/[0.90] shadow-inner",
-          "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
-          "hover:border-white/20",
-          "focus-within:border-amber-400/60 focus-within:bg-[#171A20] focus-within:shadow-[0_0_20px_rgba(245,158,11,0.15),inset_0_2px_6px_rgba(0,0,0,0.55)]",
-        )}
-      >
-        <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted transition-colors duration-fast group-focus-within:text-amber-300/90" />
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="text"
-          value={query}
-          role="combobox"
-          aria-expanded={showPanel}
-          aria-controls={listboxId}
-          aria-autocomplete="list"
-          aria-haspopup="listbox"
-          aria-activedescendant={
-            activeResult ? `${listboxId}-option-${activeResult.product.id}` : undefined
-          }
-          placeholder="Buscar productos, marcas o SKU…"
-          autoComplete="off"
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(-1);
-            setOpen(true);
-          }}
-          onFocus={() => {
-            if (trimmedQuery.length >= 2) setOpen(true);
-          }}
-          onKeyDown={handleKeyDown}
-          className="h-11 w-full rounded-xl bg-transparent pl-10 pr-10 text-sm text-text outline-none placeholder:text-text-muted/70 sm:pr-16"
-        />
-        {enableShortcut && !query ? (
+      {capsule ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setExpanded(true)}
+          aria-expanded={expanded}
+          aria-controls={inputId}
+          aria-label="Abrir buscador de estudio"
+          tabIndex={expanded ? -1 : undefined}
+          className={clsx(
+            hardwarePillClass,
+            "inline-flex h-9 items-center gap-2 px-2.5 text-text-muted sm:h-10 sm:px-3.5",
+            expanded && "pointer-events-none opacity-0",
+          )}
+        >
+          <SearchIcon size={18} className={clsx(hardwareIconClass, "shrink-0")} />
+          <span className="hidden font-display text-[10px] font-semibold uppercase tracking-[0.16em] md:inline">
+            Buscar
+          </span>
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded-md border border-white/10 border-t-white/20 bg-white/[0.04] px-1.5 py-0.5 font-spec text-[10px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.6)] sm:inline-flex"
+            className="hidden items-center rounded-full border border-white/10 border-t-white/20 bg-white/[0.04] px-1.5 py-0.5 font-spec text-[9px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.6)] md:inline-flex"
           >
             ⌘K
           </kbd>
-        ) : null}
-        {query ? (
-          <button
-            type="button"
-            aria-label="Borrar búsqueda"
-            onClick={() => {
-              setQuery("");
-              setActiveIndex(-1);
-              inputRef.current?.focus();
-            }}
-            className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors duration-fast hover:bg-white/[0.06] hover:text-text"
-          >
-            <CloseIcon size={16} />
-          </button>
-        ) : null}
-      </div>
+        </button>
+      ) : null}
 
-      {showPanel ? (
-        <div className="absolute left-0 right-0 top-full z-modal mt-2 overflow-hidden rounded-xl border border-white/10 bg-[#14171D]/[0.97] shadow-[0_28px_60px_-24px_rgba(0,0,0,1)] backdrop-blur-xl">
+      {capsule && !expanded ? null : (
+        <div
+          className={clsx(
+            capsule &&
+              "absolute left-0 top-0 z-modal w-[min(26rem,calc(100vw-5rem))] animate-menu-in",
+          )}
+        >
+          <label htmlFor={inputId} className="sr-only">
+            Buscar productos, marcas o SKU
+          </label>
+          <div
+            className={clsx(
+              "group relative border shadow-inner",
+              "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
+              capsule
+                ? "rounded-full border-amber-400/35 bg-[#12151C]/95 backdrop-blur-2xl shadow-[0_18px_44px_-20px_rgba(0,0,0,0.95),0_0_24px_rgba(245,158,11,0.16),inset_0_1px_0_rgba(255,255,255,0.12)] focus-within:border-amber-400/70 focus-within:shadow-[0_18px_44px_-18px_rgba(0,0,0,1),0_0_30px_rgba(245,158,11,0.22),inset_0_1px_0_rgba(255,255,255,0.16)]"
+                : "rounded-xl border-white/10 bg-[#14171D]/[0.90] hover:border-white/20 focus-within:border-amber-400/60 focus-within:bg-[#171A20] focus-within:shadow-[0_0_20px_rgba(245,158,11,0.15),inset_0_2px_6px_rgba(0,0,0,0.55)]",
+            )}
+          >
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted transition-colors duration-fast group-focus-within:text-amber-300/90" />
+            <input
+              ref={inputRef}
+              id={inputId}
+              type="text"
+              value={query}
+              role="combobox"
+              aria-expanded={showPanel}
+              aria-controls={listboxId}
+              aria-autocomplete="list"
+              aria-haspopup="listbox"
+              aria-activedescendant={
+                activeResult ? `${listboxId}-option-${activeResult.product.id}` : undefined
+              }
+              placeholder="Buscar productos, marcas o SKU…"
+              autoComplete="off"
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(-1);
+                setOpen(true);
+              }}
+              onFocus={() => {
+                if (trimmedQuery.length >= 2) setOpen(true);
+              }}
+              onKeyDown={handleKeyDown}
+              className={clsx(
+                "h-11 w-full bg-transparent pl-10 text-sm text-text outline-none placeholder:text-text-muted/70",
+                capsule ? "rounded-full pr-10 sm:pr-16" : "rounded-xl pr-10 sm:pr-16",
+              )}
+            />
+            {enableShortcut && !query ? (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded-md border border-white/10 border-t-white/20 bg-white/[0.04] px-1.5 py-0.5 font-spec text-[10px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.6)] sm:inline-flex"
+              >
+                ⌘K
+              </kbd>
+            ) : null}
+            {query ? (
+              <button
+                type="button"
+                aria-label="Borrar búsqueda"
+                onClick={() => {
+                  setQuery("");
+                  setActiveIndex(-1);
+                  inputRef.current?.focus();
+                }}
+                className={clsx(
+                  "absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center text-text-muted transition-colors duration-fast hover:bg-white/[0.06] hover:text-text",
+                  capsule ? "rounded-full" : "rounded-md",
+                )}
+              >
+                <CloseIcon size={16} />
+              </button>
+            ) : null}
+          </div>
+
+          {showPanel ? (
+        <div
+          className={clsx(
+            "absolute left-0 right-0 top-full z-modal mt-2 overflow-hidden border border-white/10 bg-[#14171D]/[0.97] shadow-[0_28px_60px_-24px_rgba(0,0,0,1)] backdrop-blur-xl",
+            capsule ? "rounded-2xl" : "rounded-xl",
+          )}
+        >
           {results.length > 0 ? (
             <ul
               id={listboxId}
@@ -304,7 +393,9 @@ export function HeaderSearch({
             <ArrowRightIcon size={16} />
           </Link>
         </div>
-      ) : null}
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

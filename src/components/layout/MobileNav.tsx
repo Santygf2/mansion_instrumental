@@ -96,6 +96,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           <Link
             href={routes.home}
             onClick={closeMobileNav}
+            aria-label="Mansión Instrumental, ir al inicio"
             className="inline-flex min-h-11 items-center rounded-md text-text"
           >
             <BrandMark />
