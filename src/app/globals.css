@@ -24,8 +24,8 @@
   /* Tipografía */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
-  /* Alias display: Space Grotesk da carácter a títulos, logo y navegación. */
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  /* Alias display: Chakra Petch aporta el trazo técnico y angular del header. */
+  --font-display: var(--font-chakra-petch), ui-sans-serif, system-ui, sans-serif;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.125rem;

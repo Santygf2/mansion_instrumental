@@ -5,7 +5,7 @@ import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRightIcon, ChevronDownIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
 import { Price } from "@/components/ui/Price";
@@ -394,10 +394,10 @@ export function MegaNav({ items }: { items: NavItem[] }) {
                     }}
                     onKeyDown={(event) => handleTriggerKeyDown(event, index)}
                     className={clsx(
-                      "group relative inline-flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1 font-display text-[13px] font-medium tracking-[0.015em] transition-colors duration-base ease-standard xl:px-1.5",
+                      "group relative inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-lg bg-white/[0.02] px-1.5 py-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.07em] transition-all duration-base ease-standard xl:px-2 xl:text-[12px]",
                       item.kind === "offers"
-                        ? "text-offer hover:bg-offer/10"
-                        : "text-text-muted hover:bg-white/[0.04] hover:text-text",
+                        ? "text-offer hover:bg-offer/10 hover:text-amber-300"
+                        : "text-text-muted hover:bg-white/[0.05] hover:text-amber-300",
                       isOpen &&
                         (item.kind === "offers"
                           ? "bg-offer/10 text-offer"
@@ -405,17 +405,10 @@ export function MegaNav({ items }: { items: NavItem[] }) {
                     )}
                   >
                     <span>{item.kind === "offers" ? "Ofertas" : item.name}</span>
-                    <ChevronDownIcon
-                      size={14}
-                      className={clsx(
-                        "hidden shrink-0 transition-transform duration-base ease-emphasized xl:block",
-                        isOpen && "rotate-180",
-                      )}
-                    />
                     <span
                       aria-hidden="true"
                       className={clsx(
-                        "pointer-events-none absolute inset-x-1.5 -bottom-px h-[2px] rounded-full transition-[transform,opacity] duration-base ease-standard",
+                        "pointer-events-none absolute inset-x-1.5 -bottom-px h-[2px] rounded-full transition-[transform,opacity] duration-base ease-standard xl:inset-x-2",
                         item.kind === "offers"
                           ? "bg-gradient-to-r from-transparent via-orange-400 to-transparent shadow-[0_0_10px_rgba(249,115,22,0.8)]"
                           : "bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_10px_rgba(245,158,11,0.8)]",

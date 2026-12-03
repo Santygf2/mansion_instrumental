@@ -50,10 +50,10 @@ export function BrandMark({
         )}
       </span>
       <span className="flex flex-col justify-center leading-none">
-        <span className="font-display text-lg font-bold tracking-[-0.02em] text-text">
+        <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text font-display text-xl font-bold tracking-[0.01em] text-transparent drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]">
           Mansión
         </span>
-        <span className="mt-1 font-spec text-[10px] uppercase tracking-[0.26em] text-amber-300/75">
+        <span className="mt-1 font-spec text-[10px] font-semibold uppercase tracking-[0.28em] text-amber-300">
           Instrumental
         </span>
       </span>
