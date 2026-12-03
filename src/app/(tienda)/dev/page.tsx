@@ -231,10 +231,10 @@ export default function DevPage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <div>
               <h3 className="text-sm font-medium text-text-muted">Tipografía</h3>
-              <p className="mt-2 text-4xl font-semibold">Inter · 4xl</p>
-              <p className="mt-1 text-2xl font-semibold">Inter · 2xl</p>
-              <p className="mt-1 text-base">Inter · base para texto de lectura.</p>
-              <p className="mt-1 text-xs text-text-muted">Inter · xs para metadatos.</p>
+              <p className="mt-2 text-4xl font-semibold">Chakra Petch ·4xl</p>
+              <p className="mt-1 text-2xl font-semibold">Chakra Petch ·2xl</p>
+              <p className="mt-1 text-base">Chakra Petch ·base para texto de lectura.</p>
+              <p className="mt-1 text-xs text-text-muted">Chakra Petch ·xs para metadatos.</p>
               <p className="mt-2 font-spec text-sm text-accent">
                 JetBrains Mono · specs y datos técnicos
               </p>

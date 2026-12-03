@@ -1,28 +1,22 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
+import { Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import { StudioAtmosphere } from "@/components/layout/StudioAtmosphere";
 import { UiProvider } from "@/components/layout/UiProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { StoreProvider } from "@/store/StoreProvider";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const chakraPetch = Chakra_Petch({
+  variable: "--font-chakra-petch",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const chakraPetch = Chakra_Petch({
-  variable: "--font-chakra-petch",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -36,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${jetBrainsMono.variable} ${chakraPetch.variable}`}
+      className={`${chakraPetch.variable} ${jetBrainsMono.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-bg text-text antialiased">
         <StudioAtmosphere />
