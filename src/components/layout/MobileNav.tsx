@@ -5,9 +5,10 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRightIcon, ChevronDownIcon, CloseIcon, LogoIcon, TruckIcon } from "@/components/icons";
+import { ArrowRightIcon, ChevronDownIcon, CloseIcon, TruckIcon } from "@/components/icons";
 import { routes } from "@/lib/routes";
 import type { NavItem } from "@/lib/nav";
+import { BrandMark } from "./BrandMark";
 import { HeaderSearch } from "./HeaderSearch";
 import { useUi } from "./UiProvider";
 
@@ -89,16 +90,15 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         role="dialog"
         aria-modal="true"
         aria-label="Menú de navegación"
-        className="absolute inset-y-0 left-0 flex w-[min(90vw,22rem)] animate-drawer-in flex-col overscroll-contain border-r border-border bg-surface shadow-pop"
+        className="absolute inset-y-0 left-0 flex w-[min(90vw,22rem)] animate-drawer-in flex-col overscroll-contain border-r border-white/10 bg-[#0F1115]/[0.98] shadow-pop backdrop-blur-xl"
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-2">
           <Link
             href={routes.home}
             onClick={closeMobileNav}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md text-text"
+            className="inline-flex min-h-11 items-center rounded-md text-text"
           >
-            <LogoIcon className="text-accent" />
-            <span className="text-base font-semibold">Mansión Instrumental</span>
+            <BrandMark />
           </Link>
           <button
             ref={closeButtonRef}

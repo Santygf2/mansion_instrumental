@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { StudioAtmosphere } from "@/components/layout/StudioAtmosphere";
 import { UiProvider } from "@/components/layout/UiProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
@@ -19,6 +19,13 @@ const jetBrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Mansión Instrumental",
   description:
@@ -27,7 +34,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${inter.variable} ${jetBrainsMono.variable}`}>
+    <html
+      lang="es"
+      className={`${inter.variable} ${jetBrainsMono.variable} ${spaceGrotesk.variable}`}
+    >
       <body className="flex min-h-dvh flex-col bg-bg text-text antialiased">
         <StudioAtmosphere />
         <div className="relative z-10 flex flex-1 flex-col">

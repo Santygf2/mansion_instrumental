@@ -102,7 +102,7 @@ function CategoryPanel({
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight text-text">{item.name}</h2>
+          <h2 className="font-display text-xl font-semibold tracking-tight text-text">{item.name}</h2>
           <Link
             href={item.href}
             onClick={onNavigate}
@@ -146,7 +146,7 @@ function BrandsPanel({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight text-text">Marcas</h2>
+        <h2 className="font-display text-xl font-semibold tracking-tight text-text">Marcas</h2>
         <Link
           href={item.href}
           onClick={onNavigate}
@@ -193,7 +193,7 @@ function OffersPanel({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight text-text">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-text">
           Ofertas y Bundles
         </h2>
         <Link
@@ -360,7 +360,7 @@ export function MegaNav({ items }: { items: NavItem[] }) {
   return (
     <div
       ref={navRef}
-      className="relative hidden border-t border-border/60 lg:block"
+      className="relative hidden border-t border-white/[0.06] lg:block"
       onMouseLeave={scheduleClose}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) {
@@ -371,7 +371,7 @@ export function MegaNav({ items }: { items: NavItem[] }) {
     >
       <Container>
         <nav aria-label="Navegación principal">
-          <ul className="flex items-center gap-0.5 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ul className="flex items-center justify-between gap-x-0 overflow-x-auto py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:gap-x-2">
             {items.map((item, index) => {
               const isOpen = openIndex === index;
               return (
@@ -394,22 +394,34 @@ export function MegaNav({ items }: { items: NavItem[] }) {
                     }}
                     onKeyDown={(event) => handleTriggerKeyDown(event, index)}
                     className={clsx(
-                      "inline-flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 text-xs font-medium transition-colors duration-base ease-standard xl:px-3 xl:text-sm",
+                      "group relative inline-flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1 font-display text-[13px] font-medium tracking-[0.015em] transition-colors duration-base ease-standard xl:px-1.5",
                       item.kind === "offers"
                         ? "text-offer hover:bg-offer/10"
-                        : "text-text-muted hover:bg-surface-2 hover:text-text",
+                        : "text-text-muted hover:bg-white/[0.04] hover:text-text",
                       isOpen &&
                         (item.kind === "offers"
                           ? "bg-offer/10 text-offer"
-                          : "bg-surface-2 text-text"),
+                          : "bg-white/[0.05] text-text"),
                     )}
                   >
-                    <span>{item.name}</span>
+                    <span>{item.kind === "offers" ? "Ofertas" : item.name}</span>
                     <ChevronDownIcon
                       size={14}
                       className={clsx(
-                        "transition-transform duration-base ease-standard",
+                        "hidden shrink-0 transition-transform duration-base ease-emphasized xl:block",
                         isOpen && "rotate-180",
+                      )}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={clsx(
+                        "pointer-events-none absolute inset-x-1.5 -bottom-px h-[2px] rounded-full transition-[transform,opacity] duration-base ease-standard",
+                        item.kind === "offers"
+                          ? "bg-gradient-to-r from-transparent via-orange-400 to-transparent shadow-[0_0_10px_rgba(249,115,22,0.8)]"
+                          : "bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_10px_rgba(245,158,11,0.8)]",
+                        isOpen
+                          ? "scale-x-100 opacity-100"
+                          : "scale-x-50 opacity-0 group-hover:scale-x-100 group-hover:opacity-100 group-focus-visible:scale-x-100 group-focus-visible:opacity-100",
                       )}
                     />
                   </button>
@@ -423,7 +435,7 @@ export function MegaNav({ items }: { items: NavItem[] }) {
       <div
         id={PANEL_ID}
         hidden={openIndex === null}
-        className="absolute inset-x-0 top-full z-modal border-b border-border bg-bg/95 shadow-pop backdrop-blur"
+        className="absolute inset-x-0 top-full z-modal border-t border-white/[0.06] border-b border-white/10 bg-[#0F1115]/[0.98] shadow-[0_36px_70px_-30px_rgba(0,0,0,1)] backdrop-blur-xl"
       >
         {openItem ? (
           <Container className="py-6">

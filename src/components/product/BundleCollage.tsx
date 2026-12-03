@@ -52,7 +52,11 @@ export function BundleCollage({
       aria-label={alt}
       className={clsx(
         "grid h-full w-full bg-[#181B20]",
-        compact ? "gap-0 p-0" : "gap-0.5 p-0.5 sm:gap-1 sm:p-1",
+        // Margen superior extra: alinea la fila de instrumentos con el aire
+        // interior de las fotos sueltas y evita que el combo toque los badges.
+        compact
+          ? "gap-0 p-0"
+          : "gap-0.5 px-0.5 pb-0.5 pt-1.5 sm:gap-1 sm:px-1 sm:pb-1 sm:pt-2.5",
         gridClass(tiles.length),
         className,
       )}

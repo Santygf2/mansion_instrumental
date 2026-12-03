@@ -132,7 +132,7 @@ src/
 |---|---|
 | `MOCK_VERIFICATION_CODE` | `"123456"` |
 | `STORAGE_KEY` | `"mansion-instrumental:v1"` |
-| `STORAGE_VERSION` | `5` |
+| `STORAGE_VERSION` | `6` |
 | `FREE_SHIPPING_THRESHOLD` | `500_000` |
 | `DEFAULT_TAX_RATE` | `0.19` |
 | `LOW_STOCK_THRESHOLD` | `3` |
@@ -500,9 +500,11 @@ Para limpiar el estado persistido manualmente: borrar la clave
   (`src/lib/pricing.ts`).
 - **`STORAGE_VERSION`**: se subió a `2` en la Fase 2, a `3` en el cierre de la
   Fase 8 para descartar los estados persistidos con los SVG antiguos, a `4` al
-  incorporar las portadas y galerías reales de los combos y a `5` al corregir el
-  encuadre de las fotos y el orden de las vistas por color; los estados guardados
-  con otra versión se descartan y se reinician con la semilla.
+  incorporar las portadas y galerías reales de los combos, a `5` al corregir el
+  encuadre de las fotos y el orden de las vistas por color, y a `6` al actualizar
+  el catálogo de precios COP a valores de mercado 2025/2026; los estados guardados
+  con otra versión se descartan y se reinician con la semilla. Así los carritos y
+  pedidos guardados en `localStorage` no conservan los precios anteriores.
 
 ## 11. Observaciones no corregidas
 

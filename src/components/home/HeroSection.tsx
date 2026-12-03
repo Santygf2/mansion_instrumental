@@ -22,7 +22,9 @@ export function HeroSection({ product }: { product: Product }) {
   const heroSpecs = product.specs.flatMap((group) => group.rows).slice(0, 4);
 
   usePointerTilt(tiltRef);
-  useScrollParallax(imageRef, { range: 40, scale: 1.16 });
+  // Parallax contenido (±18px, escala 1.04): el clavijero y la base respiran
+  // dentro del marco con padding del Hero.
+  useScrollParallax(imageRef, { range: 18, scale: 1.04 });
 
   return (
     <section className="relative overflow-hidden border-b border-border">
@@ -39,7 +41,7 @@ export function HeroSection({ product }: { product: Product }) {
           <p className="mt-5 text-xs uppercase tracking-[0.18em] text-text-muted">
             {heroBrand?.name ?? "Mansión Instrumental"}
           </p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-text sm:text-5xl">
+          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-text sm:text-5xl">
             {product.name}
           </h1>
           <p className="mt-4 max-w-xl text-sm text-text-muted sm:text-base">
@@ -72,7 +74,7 @@ export function HeroSection({ product }: { product: Product }) {
           <div className="relative mx-auto w-full max-w-md animate-card-float-b">
             <div ref={tiltRef} className="hero-tilt relative">
               <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-glow-accent">
-                <div ref={imageRef} className="parallax-media absolute inset-0">
+                <div ref={imageRef} className="parallax-media absolute inset-0 p-6">
                   <Image
                     src={product.images[0] ?? product.hoverImage ?? ""}
                     alt={product.name}

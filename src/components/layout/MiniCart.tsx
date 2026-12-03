@@ -1,6 +1,7 @@
 "use client";
 
 // Carrito compacto de la barra superior con popover de resumen.
+import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import { routes } from "@/lib/routes";
 import { useNow } from "@/lib/use-now";
 import { selectCartCount, selectCartLines, selectCartTotals } from "@/store/selectors";
 import { useStore } from "@/store/useStore";
+import { hardwareButtonClass, hardwareIconClass, ledBadgeClass } from "./header-styles";
 import { useUi } from "./UiProvider";
 
 const POPOVER_ID = "mini-cart-popover";
@@ -103,20 +105,28 @@ export function MiniCart() {
             ? `Carrito de compras, ${count} ${count === 1 ? "producto" : "productos"}`
             : "Carrito de compras"
         }
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-text transition-colors duration-base ease-standard hover:bg-surface-2 active:bg-surface-active"
+        className={clsx(
+          hardwareButtonClass,
+          "inline-flex min-h-10 gap-2 overflow-visible pl-2.5 pr-4 text-text sm:min-h-11",
+        )}
       >
-        <span className="relative inline-flex">
-          <CartIcon size={22} />
-          {isHydrated ? (
-            <span className="absolute -right-2 -top-2 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 font-spec text-[10px] font-bold leading-5 text-accent-foreground">
-              {count}
-            </span>
-          ) : (
-            <Skeleton className="absolute -right-2 -top-2 size-4 rounded-full" />
-          )}
-        </span>
+        <CartIcon size={20} className={hardwareIconClass} />
+        {isHydrated ? (
+          <span
+            className={clsx(
+              ledBadgeClass,
+              "absolute -right-1.5 -top-1.5 z-10 min-w-5 px-1",
+            )}
+          >
+            {count}
+          </span>
+        ) : (
+          <Skeleton className="absolute -right-1.5 -top-1.5 z-10 size-4 rounded-full" />
+        )}
         <span className="hidden flex-col items-start leading-tight lg:flex">
-          <span className="text-[11px] text-text-muted">Carrito</span>
+          <span className="font-spec text-[9px] uppercase tracking-[0.16em] text-text-muted/80">
+            Carrito
+          </span>
           <span className="font-spec text-sm font-semibold text-text">
             {isHydrated ? formatCOP(totals.subtotal) : <Skeleton className="h-4 w-20" />}
           </span>
@@ -130,7 +140,7 @@ export function MiniCart() {
           aria-label="Resumen del carrito"
           onMouseEnter={clearTimers}
           onMouseLeave={scheduleClose}
-          className="absolute right-0 top-full z-modal mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-4 shadow-pop"
+          className="absolute right-0 top-full z-modal mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-white/10 bg-[#14171D]/[0.97] p-4 shadow-[0_28px_60px_-24px_rgba(0,0,0,1)] backdrop-blur-xl"
         >
           {!isHydrated ? (
             <div className="space-y-3">

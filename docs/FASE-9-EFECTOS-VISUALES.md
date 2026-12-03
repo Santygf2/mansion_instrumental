@@ -275,12 +275,14 @@ gigante y las animaciones no se aplicaban con fiabilidad en Tailwind v4. Se corr
   12–22 s y delays negativos. `noteDrift` viaja de `+10vh` a `−120vh` usando
   `--drift-x` y `--rot`.
 - **`globals.css`**: los cuatro `@keyframes cardFloat3DA–D` viven en el nivel raíz
-  (fuera de `@layer`). Amplitudes ±12 px vertical, ±5 px lateral, `rotateX ±4.5°`,
-  `rotateY ±5.5°`, `rotateZ ±1.5°`. La animación ya no usa utilidades `@utility`:
-  se aplica inline. La grilla de micro-puntos pasa a `rgba(255,255,255,0.09)` cada
-  24 px. La pausa por hover usa `!important` porque el shorthand `animation` es inline.
-- **`ProductCard.tsx`**: `animation` inline con duraciones 4.2 / 5.1 / 5.9 / 6.8 s y
-  delay negativo por slug; parallax de imagen ±32 px con `scale(1.16)`.
+  (fuera de `@layer`). Amplitudes calibradas al −27% acumulado: ±8.7 px vertical,
+  ±3.6 px lateral, `rotateX ±3.2°`, `rotateY ±4°`, `rotateZ ±1.1°`. La animación ya
+  no usa utilidades `@utility`: se aplica inline. La grilla de micro-puntos pasa a
+  `rgba(255,255,255,0.09)` cada 24 px. La pausa por hover usa `!important` porque
+  el shorthand `animation` es inline.
+- **`ProductCard.tsx`**: `animation` inline con duraciones 5.6 / 6.8 / 7.9 / 9.1 s
+  (27% más pausadas) y delay negativo por slug; parallax de imagen ±32 px con
+  `scale(1.16)`.
 - **`HeroSection.tsx`**: parallax ±40 px con `scale(1.16)`.
 - **`use-scroll-parallax.ts`**: escribe `--parallax-y` **y** `element.style.transform`
   directo (con `scale` opcional) dentro de `requestAnimationFrame`, con listeners
@@ -288,3 +290,74 @@ gigante y las animaciones no se aplicaban con fiabilidad en Tailwind v4. Se corr
 
 Verificación: `typecheck`, `lint` y `build` en verde; 0 SVG en `StudioAtmosphere.tsx`;
 `cardFloat3DA–D` presentes en el CSS compilado.
+
+---
+
+## 10. Corrección de encuadre (2026-12-03, sesión `arreglovisual`)
+
+Problema: con `scale(1.16)` y ±32 px, clavijeros altos (guitarras/bajos), el asa del
+Boss Katana-50 y las piezas superiores de `BundleCollage` subían sobre la fila de badges
+(`top-3 left-3`) y dificultaban su lectura.
+
+Cambios:
+
+- **`ProductCard.tsx`**:
+  - Parallax de la imagen: `range: 14`, `scale: 1.03` (±14 px).
+  - Contenido de `.parallax-media` envuelto en zona segura `px-4 pb-3 pt-12`, de modo
+    que el instrumento empieza bajo los badges. Las dos fotos comparten el recorte
+    mediante un contenedor `relative` interno.
+  - `BundleCollage` pasa de `absolute inset-0` a `h-full w-full` para heredar el padding.
+  - Badges con `backdrop-blur-md` (la fila ya era `z-20`).
+- **`globals.css`**: `.parallax-media` base `scale(1.03)`; regla
+  `.product-card:hover .parallax-media` / `:focus-within` con `scale(1.08) !important`
+  (vence al transform inline del hook y conserva `--parallax-y`).
+- **`BundleCollage.tsx`**: en modo no compacto, `pt-1.5 sm:pt-2.5` extra para alinear la
+  fila superior con el aire interior de las fotos sueltas.
+- **`HeroSection.tsx`**: parallax `range: 18`, `scale: 1.04`; `.parallax-media` con
+  `p-6` para que el clavijero y la base de la Gibson respiren dentro del marco.
+
+Verificación: `npm run typecheck`, `npm run lint` y `npm run build` en verde (131/131
+páginas). Este apartado reemplaza los valores de las secciones 3.3 y 9.
+
+### 10.1 Ajuste de crecimiento inferior (2026-12-03)
+
+Se eliminó el aire inferior de la vitrina: el instrumento ahora crece hacia abajo.
+
+- `ProductCard.tsx`: zona interior `px-2 pb-1 pt-11` (antes `px-4 pb-3 pt-12`) y
+  parallax con `scale: 1.1`.
+- `globals.css`: `.parallax-media` con `scale(1.1)` y `transform-origin: 50% 0%`
+  (crece desde el borde superior, sin invadir los badges); hover `scale(1.15)`.
+- El Hero conserva su `scale: 1.04` inline; el origen superior también lo beneficia.
+
+### 10.2 Calibración de la flotación −10% (2026-12-03, sesión `arregloMovimiento`)
+
+Prueba de calibración visual: se redujo un 10% la amplitud y la velocidad del baile
+3D autónomo, sin tocar parallax, hover focal ni notas del fondo.
+
+- `globals.css`: en `cardFloat3DA–D`, traslación vertical ±12→±10.8 px, lateral
+  ±5→±4.5 px, `rotateX` ±4.5→±4°, `rotateY` ±5.5→±5°, `rotateZ` ±1.5→±1.35°
+  (y el resto de valores escalados ×0.9).
+- `ProductCard.tsx`: duraciones 4.2/5.1/5.9/6.8 s → 4.6/5.6/6.5/7.5 s.
+- Verificación: `npm run typecheck` y `npm run lint` en verde.
+
+### 10.3 Segunda calibración de flotación −10% (2026-12-03, sesión `arregloMovimiento`)
+
+Segundo recorte del 10% sobre los valores de 10.2; deja el movimiento calibrado
+(−19% acumulado) sin tocar parallax, hover focal ni notas del fondo.
+
+- `globals.css`: en `cardFloat3DA–D`, traslación vertical ±10.8→±9.7 px, lateral
+  ±4.5→±4 px, `rotateX` ±4→±3.6°, `rotateY` ±5→±4.5°, `rotateZ` ±1.35→±1.2°
+  (y el resto de valores escalados ×0.9: 5.4→4.9, 8.1→7.3, 3.15→2.8, 0.72→0.65…).
+- `ProductCard.tsx`: duraciones 4.6/5.6/6.5/7.5 s → 5.1/6.2/7.2/8.3 s.
+- Verificación: `npm run typecheck` y `npm run lint` en verde.
+
+### 10.4 Calibración final de flotación −10% (2026-12-03, sesión `arregloMovimiento`)
+
+Tercer y último recorte del 10% acumulado (total −27%); el baile queda en su
+versión definitiva. Sin cambios en parallax, hover focal ni notas del fondo.
+
+- `globals.css`: en `cardFloat3DA–D`, traslación vertical ±9.7→±8.7 px, lateral
+  ±4→±3.6 px, `rotateX` ±3.6→±3.2°, `rotateY` ±4.5→±4°, `rotateZ` ±1.2→±1.1°
+  (y el resto de valores escalados ×0.9: 4.9→4.4, 7.3→6.6, 2.8→2.5, 0.97→0.87…).
+- `ProductCard.tsx`: duraciones 5.1/6.2/7.2/8.3 s → 5.6/6.8/7.9/9.1 s.
+- Verificación: `npm run typecheck` y `npm run lint` en verde.

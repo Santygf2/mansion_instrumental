@@ -108,17 +108,28 @@ export function HeaderSearch({
   useEffect(() => {
     if (!enableShortcut) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName.toLowerCase();
-      if (
-        tag === "input" ||
-        tag === "textarea" ||
-        tag === "select" ||
-        target?.isContentEditable
-      ) {
-        return;
+      const isCommandK =
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k";
+      const isSlash =
+        event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey;
+      if (!isCommandK && !isSlash) return;
+
+      // "/" es un atajo de tecleo: nunca secuestra un campo editable.
+      if (isSlash) {
+        const target = event.target as HTMLElement | null;
+        const tag = target?.tagName.toLowerCase();
+        if (
+          tag === "input" ||
+          tag === "textarea" ||
+          tag === "select" ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
       }
+
       if (!inputRef.current || inputRef.current.offsetParent === null) return;
       event.preventDefault();
       inputRef.current.focus();
@@ -169,50 +180,67 @@ export function HeaderSearch({
       <label htmlFor={inputId} className="sr-only">
         Buscar productos, marcas o SKU
       </label>
-      <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-      <input
-        ref={inputRef}
-        id={inputId}
-        type="text"
-        value={query}
-        role="combobox"
-        aria-expanded={showPanel}
-        aria-controls={listboxId}
-        aria-autocomplete="list"
-        aria-haspopup="listbox"
-        aria-activedescendant={
-          activeResult ? `${listboxId}-option-${activeResult.product.id}` : undefined
-        }
-        placeholder="Buscar productos, marcas o SKU…"
-        autoComplete="off"
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setActiveIndex(-1);
-          setOpen(true);
-        }}
-        onFocus={() => {
-          if (trimmedQuery.length >= 2) setOpen(true);
-        }}
-        onKeyDown={handleKeyDown}
-        className="h-11 w-full rounded-md border border-border bg-surface pl-10 pr-10 text-sm text-text outline-none transition-colors duration-base ease-standard placeholder:text-text-muted hover:border-border-strong focus:border-accent/60 focus:bg-surface-2"
-      />
-      {query ? (
-        <button
-          type="button"
-          aria-label="Borrar búsqueda"
-          onClick={() => {
-            setQuery("");
+      <div
+        className={clsx(
+          "group relative rounded-xl border border-white/10 bg-[#14171D]/[0.90] shadow-inner",
+          "transition-[border-color,box-shadow,background-color] duration-base ease-standard",
+          "hover:border-white/20",
+          "focus-within:border-amber-400/60 focus-within:bg-[#171A20] focus-within:shadow-[0_0_20px_rgba(245,158,11,0.15),inset_0_2px_6px_rgba(0,0,0,0.55)]",
+        )}
+      >
+        <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted transition-colors duration-fast group-focus-within:text-amber-300/90" />
+        <input
+          ref={inputRef}
+          id={inputId}
+          type="text"
+          value={query}
+          role="combobox"
+          aria-expanded={showPanel}
+          aria-controls={listboxId}
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          aria-activedescendant={
+            activeResult ? `${listboxId}-option-${activeResult.product.id}` : undefined
+          }
+          placeholder="Buscar productos, marcas o SKU…"
+          autoComplete="off"
+          onChange={(event) => {
+            setQuery(event.target.value);
             setActiveIndex(-1);
-            inputRef.current?.focus();
+            setOpen(true);
           }}
-          className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors duration-fast hover:bg-surface-2 hover:text-text"
-        >
-          <CloseIcon size={16} />
-        </button>
-      ) : null}
+          onFocus={() => {
+            if (trimmedQuery.length >= 2) setOpen(true);
+          }}
+          onKeyDown={handleKeyDown}
+          className="h-11 w-full rounded-xl bg-transparent pl-10 pr-10 text-sm text-text outline-none placeholder:text-text-muted/70 sm:pr-16"
+        />
+        {enableShortcut && !query ? (
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded-md border border-white/10 border-t-white/20 bg-white/[0.04] px-1.5 py-0.5 font-spec text-[10px] font-semibold leading-4 text-text-muted/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.6)] sm:inline-flex"
+          >
+            ⌘K
+          </kbd>
+        ) : null}
+        {query ? (
+          <button
+            type="button"
+            aria-label="Borrar búsqueda"
+            onClick={() => {
+              setQuery("");
+              setActiveIndex(-1);
+              inputRef.current?.focus();
+            }}
+            className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-text-muted transition-colors duration-fast hover:bg-white/[0.06] hover:text-text"
+          >
+            <CloseIcon size={16} />
+          </button>
+        ) : null}
+      </div>
 
       {showPanel ? (
-        <div className="absolute left-0 right-0 top-full z-modal mt-2 overflow-hidden rounded-xl border border-border bg-surface shadow-pop">
+        <div className="absolute left-0 right-0 top-full z-modal mt-2 overflow-hidden rounded-xl border border-white/10 bg-[#14171D]/[0.97] shadow-[0_28px_60px_-24px_rgba(0,0,0,1)] backdrop-blur-xl">
           {results.length > 0 ? (
             <ul
               id={listboxId}
@@ -270,7 +298,7 @@ export function HeaderSearch({
           <Link
             href={routes.search(trimmedQuery)}
             onClick={close}
-            className="flex items-center justify-between border-t border-border px-4 py-3 text-sm font-medium text-accent transition-colors duration-fast hover:bg-surface-2"
+            className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-sm font-medium text-accent transition-colors duration-fast hover:bg-white/[0.04]"
           >
             Ver todos los resultados
             <ArrowRightIcon size={16} />

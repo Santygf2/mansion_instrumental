@@ -24,10 +24,10 @@ import { StarRating } from "./StarRating";
 // Trayectorias 3D con duraciones asincrónicas. La animación se aplica inline
 // en `.card-float-3d` para que Tailwind v4 no pueda purgarla ni sobreescribirla.
 const FLOAT_3D_ANIMATIONS = [
-  { name: "cardFloat3DA", duration: 4.2 },
-  { name: "cardFloat3DB", duration: 5.1 },
-  { name: "cardFloat3DC", duration: 5.9 },
-  { name: "cardFloat3DD", duration: 6.8 },
+  { name: "cardFloat3DA", duration: 5.6 },
+  { name: "cardFloat3DB", duration: 6.8 },
+  { name: "cardFloat3DC", duration: 7.9 },
+  { name: "cardFloat3DD", duration: 9.1 },
 ] as const;
 
 // Hash FNV-1a: mismo resultado en servidor y cliente (nunca Math.random).
@@ -57,8 +57,9 @@ export function ProductCard({
   const planeRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
-  // Parallax pronunciado de la imagen (±32px reales tras la escala 1.16).
-  useScrollParallax(mediaRef, { range: 32, scale: 1.16 });
+  // Parallax suave de la imagen (±14px) con escala 1.10 y origen superior:
+  // el instrumento crece hacia abajo y el margen pt-11 protege los badges.
+  useScrollParallax(mediaRef, { range: 14, scale: 1.1 });
   const wishlisted = selectIsInWishlist(state, product.id);
   const inCompare = state.compare.includes(product.id);
   const hash = slugHash(product.slug);
@@ -160,44 +161,52 @@ export function ProductCard({
       )}
     >
       <div ref={mediaRef} className="parallax-media absolute inset-0">
-        {showCollage ? (
-          <BundleCollage
-            images={bundleImages}
-            alt={`Composición del combo ${product.name}`}
-            sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
-            priority={priority}
-            className="absolute inset-0"
-          />
-        ) : (
-          <>
-            <Image
-              src={primaryImage}
-              alt=""
-              width={640}
-              height={640}
-              unoptimized
+        {/* Zona segura superior + mínimo aire inferior para que el
+            instrumento llene la vitrina hacia el borde de texto. */}
+        <div className="h-full w-full px-2 pb-1 pt-11">
+          {showCollage ? (
+            <BundleCollage
+              images={bundleImages}
+              alt={`Composición del combo ${product.name}`}
               sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
               priority={priority}
-              loading={priority ? undefined : "lazy"}
-              className="h-full w-full object-contain p-3 transition-opacity duration-base ease-standard group-hover:opacity-0 group-focus-within:opacity-0 sm:p-4"
+              className="h-full w-full"
             />
-            <Image
-              src={secondaryImage}
-              alt=""
-              width={640}
-              height={640}
-              unoptimized
-              sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
-              priority={priority}
-              loading={priority ? undefined : "lazy"}
-              className="absolute inset-0 h-full w-full object-contain p-3 opacity-0 transition-opacity duration-base ease-standard group-hover:opacity-100 group-focus-within:opacity-100 sm:p-4"
-            />
-          </>
-        )}
+          ) : (
+            <div className="relative h-full w-full">
+              <Image
+                src={primaryImage}
+                alt=""
+                width={640}
+                height={640}
+                unoptimized
+                sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
+                priority={priority}
+                loading={priority ? undefined : "lazy"}
+                className="h-full w-full object-contain p-3 transition-opacity duration-base ease-standard group-hover:opacity-0 group-focus-within:opacity-0 sm:p-4"
+              />
+              <Image
+                src={secondaryImage}
+                alt=""
+                width={640}
+                height={640}
+                unoptimized
+                sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
+                priority={priority}
+                loading={priority ? undefined : "lazy"}
+                className="absolute inset-0 h-full w-full object-contain p-3 opacity-0 transition-opacity duration-base ease-standard group-hover:opacity-100 group-focus-within:opacity-100 sm:p-4"
+              />
+            </div>
+          )}
+        </div>
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex max-w-[82%] flex-wrap gap-1 p-2">
         {card.badges.map((badge) => (
-          <Badge key={badge.kind} tone={badge.tone}>
+          <Badge
+            key={badge.kind}
+            tone={badge.tone}
+            className="backdrop-blur-md"
+          >
             {badge.label}
           </Badge>
         ))}
