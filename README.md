@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Documentación y estado del proyecto
+
+- **[`docs/FASE-9-EFECTOS-VISUALES.md`](docs/FASE-9-EFECTOS-VISUALES.md)** — estado actual:
+  atmósfera musical, flotación 3D de tarjetas y parallax (incluye handoff y verificación).
+- [`docs/FASE-8-CIERRE.md`](docs/FASE-8-CIERRE.md) — fotos reales y visor 3D.
+- [`docs/CONTRATOS.md`](docs/CONTRATOS.md) — contratos de datos y arquitectura base.
+- [`AGENTS.md`](AGENTS.md) — reglas para agentes y puntero al handoff.
+
+La raíz ejecutable es `mansion_instrumental/` (a veces anidada). Los cambios de la Fase 9
+están sin commit: revisa `git status`.
+
 ## Getting Started
 
 First, run the development server:

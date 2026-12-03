@@ -12,10 +12,8 @@ import {
   TruckIcon,
 } from "@/components/icons";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { Badge } from "@/components/ui/Badge";
-import { buttonClasses } from "@/components/ui/Button";
+import { HeroSection } from "@/components/home/HeroSection";
 import { Container } from "@/components/ui/Container";
-import { Price } from "@/components/ui/Price";
 import { brands } from "@/data/brands";
 import { collections, featuredProductIds, heroProductId } from "@/data/collections";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
@@ -72,12 +70,6 @@ export function HomeView() {
   const heroProduct =
     state.products.find((product) => product.id === heroProductId && product.isActive) ??
     activeProducts[0];
-  const heroBrand = heroProduct
-    ? brands.find((brand) => brand.id === heroProduct.brandId)
-    : undefined;
-  const heroSpecs = heroProduct
-    ? heroProduct.specs.flatMap((group) => group.rows).slice(0, 4)
-    : [];
 
   const featuredProducts = featuredProductIds
     .map((id) => state.products.find((product) => product.id === id))
@@ -104,115 +96,7 @@ export function HomeView() {
 
   return (
     <div>
-      {heroProduct ? (
-        <section className="relative overflow-hidden border-b border-border">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(245,158,11,0.16),transparent_60%)]"
-          />
-          <Container className="relative grid gap-10 py-12 lg:grid-cols-2 lg:items-center lg:py-20">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="accent">Destacado</Badge>
-                {heroProduct.model3dUrl ? (
-                  <Badge tone="info">Modelo 3D</Badge>
-                ) : null}
-              </div>
-              <p className="mt-5 text-xs uppercase tracking-[0.18em] text-text-muted">
-                {heroBrand?.name ?? "Mansión Instrumental"}
-              </p>
-              <h1 className="mt-2 text-4xl font-semibold tracking-tight text-text sm:text-5xl">
-                {heroProduct.name}
-              </h1>
-              <p className="mt-4 max-w-xl text-sm text-text-muted sm:text-base">
-                {heroProduct.shortDescription}
-              </p>
-              <div className="mt-5">
-                <Price
-                  price={heroProduct.basePrice}
-                  compareAtPrice={heroProduct.compareAtPrice}
-                  className="text-lg"
-                />
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  href={routes.product(heroProduct.slug)}
-                  className={buttonClasses({ size: "lg" })}
-                >
-                  Ver instrumento
-                </Link>
-                <Link
-                  href="/catalogo"
-                  className={buttonClasses({ variant: "outline", size: "lg" })}
-                >
-                  Explorar catálogo
-                </Link>
-              </div>
-            </div>
-
-            <div className="relative">
-              <div className="relative mx-auto w-full max-w-md motion-safe:animate-float-soft">
-                <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-glow-accent">
-                  <Image
-                    src={heroProduct.images[0] ?? heroProduct.hoverImage ?? ""}
-                    alt={heroProduct.name}
-                    width={800}
-                    height={800}
-                    unoptimized
-                    priority
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                {heroSpecs.length > 0 ? (
-                  <>
-                    <div className="pointer-events-none absolute -left-3 top-8 hidden w-44 flex-col gap-2 sm:flex">
-                      {heroSpecs.slice(0, 2).map((spec) => (
-                        <div
-                          key={`${spec.label}-${spec.value}`}
-                          className="rounded-lg border border-border bg-surface/90 px-3 py-2 shadow-card backdrop-blur"
-                        >
-                          <p className="font-spec text-[10px] uppercase tracking-wide text-text-muted">
-                            {spec.label}
-                          </p>
-                          <p className="font-spec text-xs text-text">{spec.value}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="pointer-events-none absolute -right-3 bottom-8 hidden w-44 flex-col gap-2 sm:flex">
-                      {heroSpecs.slice(2, 4).map((spec) => (
-                        <div
-                          key={`${spec.label}-${spec.value}`}
-                          className="rounded-lg border border-border bg-surface/90 px-3 py-2 shadow-card backdrop-blur"
-                        >
-                          <p className="font-spec text-[10px] uppercase tracking-wide text-text-muted">
-                            {spec.label}
-                          </p>
-                          <p className="font-spec text-xs text-text">{spec.value}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                ) : null}
-              </div>
-              {heroSpecs.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-2 sm:hidden">
-                  {heroSpecs.map((spec) => (
-                    <div
-                      key={`${spec.label}-${spec.value}`}
-                      className="rounded-lg border border-border bg-surface px-3 py-2"
-                    >
-                      <p className="font-spec text-[10px] uppercase tracking-wide text-text-muted">
-                        {spec.label}
-                      </p>
-                      <p className="font-spec text-xs text-text">{spec.value}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </Container>
-        </section>
-      ) : null}
+      {heroProduct ? <HeroSection product={heroProduct} /> : null}
 
       <section className="py-14">
         <Container>
@@ -239,7 +123,7 @@ export function HomeView() {
                         width={240}
                         height={240}
                         unoptimized
-                        className="aspect-square w-full rounded-md border border-border object-cover"
+                        className="aspect-square w-full rounded-md border border-border object-contain p-1"
                       />
                     ))}
                   </div>
@@ -272,9 +156,14 @@ export function HomeView() {
               title="Destacados"
               action={{ label: "Ver todo el catálogo", href: "/catalogo" }}
             />
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="product-grid-depth mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {featuredProducts.map((product, index) => (
-                <ProductCard key={product.id} product={product} priority={index < 4} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={index < 4}
+                  index={index}
+                />
               ))}
             </div>
           </Container>
@@ -289,9 +178,9 @@ export function HomeView() {
               title="Ofertas y Bundles"
               action={{ label: "Ver todas las ofertas", href: "/ofertas" }}
             />
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {offerProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+            <div className="product-grid-depth mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {offerProducts.map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
               ))}
             </div>
           </Container>

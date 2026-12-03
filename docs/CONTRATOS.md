@@ -132,7 +132,7 @@ src/
 |---|---|
 | `MOCK_VERIFICATION_CODE` | `"123456"` |
 | `STORAGE_KEY` | `"mansion-instrumental:v1"` |
-| `STORAGE_VERSION` | `2` |
+| `STORAGE_VERSION` | `5` |
 | `FREE_SHIPPING_THRESHOLD` | `500_000` |
 | `DEFAULT_TAX_RATE` | `0.19` |
 | `LOW_STOCK_THRESHOLD` | `3` |
@@ -374,6 +374,10 @@ determinista.
 - `bundles.ts` calcula el precio del bundle desde sus componentes:
   `compareAtPrice = suma`, `price = round(suma × 0,9 / 1000) × 1000`,
   `stock = max(2, mínimo de componentes)`.
+- Los combos de setups (`bundle-home-studio-starter`, `bundle-mi-primera-guitarra`,
+  `bundle-pedalboard-pro`) declaran en `images` una foto real por componente, en el
+  orden del combo. `ProductCard` y la galería de la ficha abren con una portada
+  compuesta (`BundleCollage`) sobre `#181B20` y luego permiten recorrer cada pieza.
 - `validateMockData()` devuelve `string[]`; vacío significa que todo es coherente.
 
 ### Volumen actual
@@ -494,8 +498,11 @@ Para limpiar el estado persistido manualmente: borrar la clave
   El Precision Bass conserva `"single"` por su pastilla split-coil.
 - **Carrito vacío**: `computeCartTotals` devuelve `shippingCost = 0` cuando no hay líneas
   (`src/lib/pricing.ts`).
-- **`STORAGE_VERSION`**: ahora es `2`; los estados guardados con la versión 1 se
-  descartan y se reinician con la semilla.
+- **`STORAGE_VERSION`**: se subió a `2` en la Fase 2, a `3` en el cierre de la
+  Fase 8 para descartar los estados persistidos con los SVG antiguos, a `4` al
+  incorporar las portadas y galerías reales de los combos y a `5` al corregir el
+  encuadre de las fotos y el orden de las vistas por color; los estados guardados
+  con otra versión se descartan y se reinician con la semilla.
 
 ## 11. Observaciones no corregidas
 

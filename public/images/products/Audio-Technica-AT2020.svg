@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Micrófono de condensador Audio-Technica AT2020, vista frontal">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#202329"/>
+      <stop offset="0.22" stop-color="#565D68"/>
+      <stop offset="0.5" stop-color="#8B939F"/>
+      <stop offset="0.78" stop-color="#3A4048"/>
+      <stop offset="1" stop-color="#191C21"/>
+    </linearGradient>
+    <linearGradient id="grille" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#101216"/>
+      <stop offset="0.25" stop-color="#4B525C"/>
+      <stop offset="0.5" stop-color="#7C8592"/>
+      <stop offset="0.75" stop-color="#2E333A"/>
+      <stop offset="1" stop-color="#0D0F12"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8EBEF"/>
+      <stop offset="0.5" stop-color="#AAB1BB"/>
+      <stop offset="1" stop-color="#6D747E"/>
+    </linearGradient>
+    <pattern id="mesh" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="2.4" fill="#0A0C0F" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- Conector XLR -->
+  <rect x="378" y="592" width="44" height="58" rx="8" fill="url(#steel)"/>
+  <rect x="386" y="604" width="28" height="34" rx="5" fill="#2A2E35"/>
+  <circle cx="394" cy="614" r="3" fill="#8C939D"/>
+  <circle cx="406" cy="614" r="3" fill="#8C939D"/>
+  <circle cx="400" cy="626" r="3" fill="#8C939D"/>
+
+  <!-- Cuerpo y rejilla -->
+  <rect x="318" y="168" width="164" height="452" rx="82" fill="url(#body)" stroke="#9AA3AF" stroke-opacity="0.3" stroke-width="2"/>
+  <rect x="334" y="184" width="132" height="420" rx="66" fill="url(#grille)"/>
+  <rect x="334" y="184" width="132" height="420" rx="66" fill="url(#mesh)"/>
+  <rect x="352" y="200" width="20" height="388" rx="10" fill="#FFFFFF" opacity="0.10"/>
+
+  <!-- Banda con logotipo -->
+  <rect x="318" y="520" width="164" height="60" fill="url(#body)"/>
+  <rect x="318" y="520" width="164" height="4" fill="#0B0D10" opacity="0.5"/>
+  <rect x="318" y="576" width="164" height="4" fill="#0B0D10" opacity="0.5"/>
+  <text x="400" y="550" text-anchor="middle" fill="#DDE2E8" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5">AT2020</text>
+  <text x="400" y="568" text-anchor="middle" fill="#8F97A2" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="3">AUDIO-TECHNICA</text>
+
+  <!-- Collarín inferior y remate superior -->
+  <rect x="344" y="584" width="112" height="22" rx="10" fill="url(#body)"/>
+  <ellipse cx="400" cy="176" rx="80" ry="12" fill="#3E444C"/>
+</svg>

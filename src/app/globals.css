@@ -186,6 +186,337 @@
   animation: demo-wave 1.1s var(--ease-standard) infinite;
 }
 
+/* ── Levitación orgánica de tarjetas ─────────────────────────────────────
+   Tres trayectorias de baja amplitud con duraciones primas para que ninguna
+   tarjeta flote sincronizada con su vecina. Solo animan transform. */
+@keyframes cardFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(-0.35deg);
+  }
+}
+
+@keyframes cardFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(1.5px, -5px, 0) rotate(0.3deg);
+  }
+}
+
+@keyframes cardFloatC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-1.5px, -3px, 0) rotate(0.35deg);
+  }
+}
+
+@utility animate-card-float-a {
+  animation: cardFloatA 6.1s var(--ease-standard) infinite;
+}
+@utility animate-card-float-b {
+  animation: cardFloatB 7.3s var(--ease-standard) infinite;
+}
+@utility animate-card-float-c {
+  animation: cardFloatC 8.7s var(--ease-standard) infinite;
+}
+
+/* ── Baile 3D autónomo de tarjetas ───────────────────────────────────────
+   Cuatro trayectorias asincrónicas de alta amplitud. Viven en su propia capa
+   (`.card-float-3d`) para que el hover/parallax nunca sobrescriba el transform
+   de la animación: cada capa compone su propio transform. */
+@keyframes cardFloat3DA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  30% {
+    transform: translate3d(2px, -10px, 0) rotateX(3.5deg) rotateY(-4.5deg)
+      rotateZ(1.2deg);
+  }
+  62% {
+    transform: translate3d(-1px, 4px, 0) rotateX(-3deg) rotateY(2.5deg)
+      rotateZ(-1deg);
+  }
+  85% {
+    transform: translate3d(-4px, 7px, 0) rotateX(2deg) rotateY(4.5deg)
+      rotateZ(0.6deg);
+  }
+}
+
+@keyframes cardFloat3DB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  28% {
+    transform: translate3d(-3px, -9px, 0) rotateX(-3.5deg) rotateY(4.5deg)
+      rotateZ(-1.2deg);
+  }
+  58% {
+    transform: translate3d(4px, 3px, 0) rotateX(2.5deg) rotateY(-3deg)
+      rotateZ(1deg);
+  }
+  84% {
+    transform: translate3d(1px, 10px, 0) rotateX(-2deg) rotateY(4deg)
+      rotateZ(-0.6deg);
+  }
+}
+
+@keyframes cardFloat3DC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  24% {
+    transform: translate3d(-4px, 6px, 0) rotateX(2.5deg) rotateY(-4.5deg)
+      rotateZ(-0.9deg);
+  }
+  55% {
+    transform: translate3d(3px, -10px, 0) rotateX(-3.5deg) rotateY(1.5deg)
+      rotateZ(1.2deg);
+  }
+  82% {
+    transform: translate3d(2px, -2px, 0) rotateX(1.5deg) rotateY(4.5deg)
+      rotateZ(-0.4deg);
+  }
+}
+
+@keyframes cardFloat3DD {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  26% {
+    transform: translate3d(4px, 8px, 0) rotateX(-2deg) rotateY(3.5deg)
+      rotateZ(1deg);
+  }
+  57% {
+    transform: translate3d(-2px, -10px, 0) rotateX(3.5deg) rotateY(-2deg)
+      rotateZ(-1.2deg);
+  }
+  86% {
+    transform: translate3d(-4px, 1px, 0) rotateX(-1.5deg) rotateY(-4.5deg)
+      rotateZ(0.7deg);
+  }
+}
+
+@utility animate-card-float-3d-a {
+  animation: cardFloat3DA 4.5s ease-in-out infinite;
+}
+@utility animate-card-float-3d-b {
+  animation: cardFloat3DB 5.3s ease-in-out infinite;
+}
+@utility animate-card-float-3d-c {
+  animation: cardFloat3DC 6.2s ease-in-out infinite;
+}
+@utility animate-card-float-3d-d {
+  animation: cardFloat3DD 7.1s ease-in-out infinite;
+}
+
+/* Capa de flotación: transform propio, aislado del hover y del parallax. */
+.card-float-3d {
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* ── Atmósfera de estudio ────────────────────────────────────────────────
+   Resplandores ambientales, notación flotante y grano analógico. Todo se
+   compone con transform/opacity para mantenerse en la GPU. */
+@keyframes auraBreatheWarm {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.18;
+    transform: translate3d(3%, -3%, 0) scale(1.1);
+  }
+}
+
+@keyframes auraBreatheCool {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    opacity: 0.18;
+    transform: translate3d(-3%, 2%, 0) scale(1);
+  }
+}
+
+/* Notación viva: ascenso largo a través de todo el viewport, deriva lateral
+   ondulante y giro continuo. El delay negativo la reparte en pleno vuelo. */
+@keyframes noteDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8vh, 0) rotate(var(--note-rot-a, -25deg));
+  }
+  9% {
+    opacity: var(--note-opacity, 0.2);
+  }
+  30% {
+    transform: translate3d(var(--note-drift-x, 45px), -30vh, 0)
+      rotate(var(--note-rot-a, -25deg));
+  }
+  55% {
+    opacity: var(--note-opacity, 0.2);
+    transform: translate3d(calc(var(--note-drift-x, 45px) * -0.55), -62vh, 0)
+      rotate(var(--note-rot-b, 25deg));
+  }
+  88% {
+    opacity: var(--note-opacity, 0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--note-drift-x, 45px), -118vh, 0)
+      rotate(var(--note-rot-b, 25deg));
+  }
+}
+
+.studio-aura {
+  will-change: transform, opacity;
+}
+.studio-aura-warm {
+  animation: auraBreatheWarm 14s ease-in-out infinite;
+}
+.studio-aura-cool {
+  animation: auraBreatheCool 18s ease-in-out infinite;
+}
+
+.studio-note {
+  position: absolute;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.25));
+  animation: noteDrift var(--note-duration, 20s) linear infinite;
+  animation-delay: var(--note-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Cuadrícula de micro-puntos: planos de profundidad tipo sala de estudio. */
+.studio-grid {
+  background-image: radial-gradient(
+    rgba(245, 158, 11, 0.18) 1px,
+    transparent 1px
+  );
+  background-size: 26px 26px;
+  background-position: center;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse at 50% 38%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 38%,
+    #000 18%,
+    transparent 78%
+  );
+}
+
+/* Grano fino de estudio: evita que las superficies oscuras lean a plástico. */
+.studio-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ── Micro-parallax y profundidad focal ──────────────────────────────────
+   El hook de scroll escribe --parallax-y; aquí se compone el transform. */
+.parallax-media {
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.14);
+  will-change: transform;
+}
+
+.hero-tilt {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    translate3d(var(--tilt-shift-x, 0px), var(--tilt-shift-y, 0px), 0);
+  transform-style: preserve-3d;
+  transition: transform 260ms var(--ease-standard);
+  will-change: transform;
+}
+
+/* Capas de transformación separadas:
+   1) .card-parallax-plane → parallax inverso por plano de grilla.
+   2) .card-float-3d       → flotación 3D autónoma (animación).
+   3) .card-surface        → acabado, borde y sombra.
+   4) hijo directo de la grilla → foco (acercar/retroceder).
+   Ninguna escribe transform sobre la misma caja que otra. */
+
+/* La perspectiva vive en el padre directo de la capa que rota para que el
+   rotateX/rotateY se proyecte de verdad (no quede aplanado). */
+.card-parallax-plane {
+  perspective: 900px;
+  transform: translate3d(0, var(--grid-parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/* Las tarjetas dejan de bailar mientras el puntero las explora. */
+.product-card:hover .card-float-3d,
+.product-card:focus-within .card-float-3d {
+  animation-play-state: paused;
+}
+
+.product-grid-depth > * {
+  transform: translate3d(0, 0, 0);
+  transform-origin: center center;
+  transition:
+    transform 320ms var(--ease-standard),
+    opacity 320ms var(--ease-standard);
+}
+
+.product-grid-depth:has(> :hover) > *,
+.product-grid-depth:has(> :focus-within) > * {
+  will-change: transform;
+}
+
+/* Profundidad de campo: las tarjetas hermanas retroceden con claridad. */
+.product-grid-depth:has(> :hover) > *:not(:hover):not(:focus-within),
+.product-grid-depth:has(> :focus-within) > *:not(:hover):not(:focus-within) {
+  transform: translate3d(0, 4px, 0) scale(0.95);
+  opacity: 0.65;
+}
+
+/* La tarjeta activa se acerca al usuario y enciende su halo ámbar. */
+.product-grid-depth > *:hover,
+.product-grid-depth > *:focus-within {
+  position: relative;
+  z-index: 2;
+  transform: translate3d(0, -10px, 0) scale(1.055);
+}
+
+.product-grid-depth > *:hover .card-surface,
+.product-grid-depth > *:focus-within .card-surface {
+  border-color: rgba(251, 191, 36, 0.7);
+  box-shadow:
+    0 32px 64px -22px rgba(0, 0, 0, 0.85),
+    0 18px 40px -18px rgba(245, 158, 11, 0.35),
+    0 0 0 1px rgba(251, 191, 36, 0.35),
+    0 0 44px rgba(245, 158, 11, 0.2);
+}
+
+/* Brillo especular que sigue al cursor sobre el chasis de la tarjeta. */
+.card-sheen {
+  background: radial-gradient(
+    300px circle at var(--sheen-x, 50%) var(--sheen-y, 0%),
+    rgba(255, 255, 255, 0.16),
+    rgba(245, 158, 11, 0.08) 34%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 220ms var(--ease-standard);
+}
+
+.product-card:hover .card-sheen {
+  opacity: 1;
+}
+
 /* ── Base global ────────────────────────────────────────────────────────── */
 @layer base {
   :root {
@@ -243,18 +574,8 @@
   }
 }
 
-/* Motion reducido: respeta la preferencia del sistema. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* Atmósfera inmersiva por diseño: la notación, las auras, la flotación 3D y
+   el parallax corren siempre, incluso con prefers-reduced-motion activo. */
 
 /* ── Impresión de la factura ───────────────────────────────────────────────
    Solo se imprime #invoice-print. El panel del modal pierde su transform para

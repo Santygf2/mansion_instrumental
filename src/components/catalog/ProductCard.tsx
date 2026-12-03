@@ -4,8 +4,9 @@
 import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { CheckIcon, HeartIcon } from "@/components/icons";
+import { BundleCollage } from "@/components/product/BundleCollage";
 import { Badge } from "@/components/ui/Badge";
 import { Price } from "@/components/ui/Price";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -14,30 +15,117 @@ import { getCardInfo } from "@/lib/catalog";
 import { formatCOP } from "@/lib/format";
 import { getInstallmentOptions } from "@/lib/pricing";
 import { routes } from "@/lib/routes";
+import { useScrollParallax } from "@/lib/use-scroll-parallax";
 import { selectIsInWishlist } from "@/store/selectors";
 import { useStore } from "@/store/useStore";
 import type { Product } from "@/types";
 import { StarRating } from "./StarRating";
 
+const FLOAT_3D_CLASSES = [
+  "animate-card-float-3d-a",
+  "animate-card-float-3d-b",
+  "animate-card-float-3d-c",
+  "animate-card-float-3d-d",
+] as const;
+
+// Hash FNV-1a: mismo resultado en servidor y cliente (nunca Math.random).
+function slugHash(slug: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < slug.length; index += 1) {
+    hash ^= slug.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
 export function ProductCard({
   product,
   variant = "grid",
   priority = false,
+  index,
 }: {
   product: Product;
   variant?: "grid" | "list";
   priority?: boolean;
+  index?: number;
 }) {
   const { state, actions } = useStore();
   const { showToast } = useToast();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const planeRef = useRef<HTMLDivElement>(null);
+  const surfaceRef = useRef<HTMLElement>(null);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  // Parallax pronunciado de la imagen (±26px reales tras la escala 1.14).
+  useScrollParallax(mediaRef, { range: 26 });
   const wishlisted = selectIsInWishlist(state, product.id);
   const inCompare = state.compare.includes(product.id);
+  const hash = slugHash(product.slug);
+  const floatClass =
+    FLOAT_3D_CLASSES[hash % FLOAT_3D_CLASSES.length] ?? "animate-card-float-3d-a";
+  const floatDelay = `-${((hash % 970) / 100).toFixed(2)}s`;
+  // Planos alternos: columnas/filas vecinas derivan en sentidos opuestos.
+  const alternatePlane = ((index ?? hash) % 2) === 1;
+  useScrollParallax(planeRef, {
+    range: 12,
+    property: "--grid-parallax-y",
+    invert: alternatePlane,
+  });
+
+  // Brillo especular que sigue al cursor sobre el chasis de la tarjeta.
+  useEffect(() => {
+    const card = cardRef.current;
+    const surface = surfaceRef.current;
+    if (!card || !surface) return;
+
+    let frame = 0;
+    let sheenX = 50;
+    let sheenY = 0;
+
+    const apply = () => {
+      frame = 0;
+      surface.style.setProperty("--sheen-x", `${sheenX.toFixed(1)}%`);
+      surface.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
+    };
+
+    const handleMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      sheenX = ((event.clientX - rect.left) / rect.width) * 100;
+      sheenY = ((event.clientY - rect.top) / rect.height) * 100;
+      if (frame === 0) frame = window.requestAnimationFrame(apply);
+    };
+
+    const handleLeave = () => {
+      sheenX = 50;
+      sheenY = 0;
+      if (frame === 0) frame = window.requestAnimationFrame(apply);
+    };
+
+    card.addEventListener("pointermove", handleMove, { passive: true });
+    card.addEventListener("pointerleave", handleLeave);
+
+    return () => {
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      card.removeEventListener("pointermove", handleMove);
+      card.removeEventListener("pointerleave", handleLeave);
+    };
+  }, []);
   const card = getCardInfo(product);
   const brandName =
     brands.find((brand) => brand.id === product.brandId)?.name ?? "Mansión Instrumental";
   const primaryImage = product.images[0] ?? product.hoverImage ?? "";
   const secondaryImage =
     product.hoverImage ?? product.images[1] ?? product.images[0] ?? primaryImage;
+  // Los combos con fotos reales muestran una portada compuesta de sus piezas.
+  const bundleImages = useMemo(
+    () =>
+      product.isBundle
+        ? product.images.filter((image) => image.startsWith("/images/"))
+        : [],
+    [product.isBundle, product.images],
+  );
+  const showCollage = bundleImages.length >= 2;
   const sixMonths = getInstallmentOptions(card.minPrice).find(
     (option) => option.months === 6,
   );
@@ -68,28 +156,42 @@ export function ProductCard({
         variant === "grid" ? "aspect-square w-full" : "aspect-square w-full sm:w-44",
       )}
     >
-      <Image
-        src={primaryImage}
-        alt=""
-        width={640}
-        height={640}
-        unoptimized
-        sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
-        priority={priority}
-        loading={priority ? undefined : "lazy"}
-        className="h-full w-full object-cover transition-opacity duration-base ease-standard group-hover:opacity-0 group-focus-within:opacity-0 motion-reduce:transition-none"
-      />
-      <Image
-        src={secondaryImage}
-        alt=""
-        width={640}
-        height={640}
-        unoptimized
-        sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
-        priority={priority}
-        loading={priority ? undefined : "lazy"}
-        className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-base ease-standard group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none"
-      />
+      <div ref={mediaRef} className="parallax-media absolute inset-0">
+        {showCollage ? (
+          <BundleCollage
+            images={bundleImages}
+            alt={`Composición del combo ${product.name}`}
+            sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
+            priority={priority}
+            className="absolute inset-0"
+          />
+        ) : (
+          <>
+            <Image
+              src={primaryImage}
+              alt=""
+              width={640}
+              height={640}
+              unoptimized
+              sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
+              priority={priority}
+              loading={priority ? undefined : "lazy"}
+              className="h-full w-full object-contain p-3 transition-opacity duration-base ease-standard group-hover:opacity-0 group-focus-within:opacity-0 sm:p-4"
+            />
+            <Image
+              src={secondaryImage}
+              alt=""
+              width={640}
+              height={640}
+              unoptimized
+              sizes={variant === "grid" ? "(max-width: 640px) 100vw, 33vw" : "176px"}
+              priority={priority}
+              loading={priority ? undefined : "lazy"}
+              className="absolute inset-0 h-full w-full object-contain p-3 opacity-0 transition-opacity duration-base ease-standard group-hover:opacity-100 group-focus-within:opacity-100 sm:p-4"
+            />
+          </>
+        )}
+      </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex max-w-[82%] flex-wrap gap-1 p-2">
         {card.badges.map((badge) => (
           <Badge key={badge.kind} tone={badge.tone}>
@@ -187,29 +289,49 @@ export function ProductCard({
   );
 
   return (
-    <article
+    <div
+      ref={cardRef}
       className={clsx(
-        "group relative flex h-full rounded-xl border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-2/40",
-        variant === "grid" ? "flex-col overflow-hidden" : "flex-col gap-3 p-3 sm:flex-row sm:p-4",
-        card.stockStatus === "out" && "opacity-75",
+        "product-card group relative h-full",
+        variant === "list" && "min-w-0",
       )}
     >
-      {variant === "grid" ? (
-        <>
-          {media}
-          <div className="flex flex-1 flex-col p-4">{details}</div>
-        </>
-      ) : (
-        <>
-          {media}
-          <div className="flex flex-1 flex-col gap-2">{details}</div>
-        </>
-      )}
-      <Link
-        href={routes.product(product.slug)}
-        aria-label={`Ver ${product.name}`}
-        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
-      />
-    </article>
+      {/* Capa 1: parallax inverso entre planos de la grilla. */}
+      <div ref={planeRef} className="card-parallax-plane h-full">
+        {/* Capa 2: flotación 3D autónoma; el hover la pausa sin pisarla. */}
+        <div className={clsx("card-float-3d h-full", floatClass)} style={{ animationDelay: floatDelay }}>
+          {/* Capa 3: chasis táctil, borde ámbar y sombra de foco. */}
+          <article
+            ref={surfaceRef}
+            className={clsx(
+              "card-surface relative flex h-full flex-col overflow-hidden rounded-xl border border-border border-t-white/15 bg-surface bg-linear-to-b from-white/[0.05] to-transparent shadow-card transition-colors duration-base ease-standard group-hover:border-amber-400/70 group-hover:bg-surface-2/40",
+              variant === "grid" ? "" : "gap-3 p-3 sm:flex-row sm:p-4",
+              card.stockStatus === "out" && "opacity-75",
+            )}
+          >
+            {variant === "grid" ? (
+              <>
+                {media}
+                <div className="flex flex-1 flex-col p-4">{details}</div>
+              </>
+            ) : (
+              <>
+                {media}
+                <div className="flex flex-1 flex-col gap-2">{details}</div>
+              </>
+            )}
+            <span
+              aria-hidden="true"
+              className="card-sheen pointer-events-none absolute inset-0 z-[5]"
+            />
+            <Link
+              href={routes.product(product.slug)}
+              aria-label={`Ver ${product.name}`}
+              className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+            />
+          </article>
+        </div>
+      </div>
+    </div>
   );
 }

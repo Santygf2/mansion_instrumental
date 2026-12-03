@@ -1,5 +1,5 @@
 // FASE 1B: bundles con precio calculado a partir de sus componentes.
-import { defineProduct } from "./helpers";
+import { defineProduct, productImages } from "./helpers";
 import { accesorios } from "./accesorios";
 import { amplificadoresEfectos } from "./amplificadores-efectos";
 import { bajos } from "./bajos";
@@ -63,9 +63,9 @@ function bundlePricing(items: BundleComponent[]): {
 
 const homeStudioItems = [
   component("prod-focusrite-scarlett-2i2-gen4", "var-scarlett-2i2"),
-  component("prod-audio-technica-at2020", "var-at2020"),
   component("prod-yamaha-hs5", "var-hs5-single"),
   component("prod-fender-cable-3m", "var-fender-cable-3m"),
+  component("prod-audio-technica-at2020", "var-at2020"),
 ];
 const homeStudio = bundlePricing(homeStudioItems);
 
@@ -108,6 +108,12 @@ export const bundles: Product[] = [
       "Todo lo necesario para grabar en casa: interfaz, micrófono, monitor y cable.",
     description:
       "Este bundle reúne una interfaz Focusrite, un micrófono condensador Audio-Technica, un monitor Yamaha y el cable para conectar todo. Es la forma más rápida de montar un home studio funcional con equipos de calidad.",
+    images: productImages(
+      "Focusrite-Scarlett-2i2-4th-Gen-frente.webp",
+      "Yamaha-HS5-Monitor-de-Estudio-frente.png",
+      "Fender-Cable-Instrumental-3m-arriba.png",
+      "Audio-Technica-AT2020.svg",
+    ),
     variants: [
       {
         id: "var-bundle-home-studio",
@@ -168,6 +174,13 @@ export const bundles: Product[] = [
       "Guitarra, amplificador y accesorios esenciales para empezar a tocar el mismo día.",
     description:
       "Un paquete pensado para quien compra su primera guitarra eléctrica: Squier Telecaster, amplificador Fender de práctica, cable, gig bag y púas. Todo lo necesario para ensayar en casa sin compras adicionales.",
+    images: productImages(
+      "Squier-Classic-Vibe-'60s-Telecaster-butterscotch-frente.png",
+      "Fender-Frontman-10G-frente.png",
+      "Fender-Cable-Instrumental-3m-arriba.png",
+      "Fender-Gig-Bag-Guitarra-fe1225-frente.png",
+      "D'Addario-Púas-12-unidades-todas.png",
+    ),
     variants: [
       {
         id: "var-bundle-primera-guitarra",
@@ -229,6 +242,13 @@ export const bundles: Product[] = [
       "Tres pedales clásicos, cables y fuente aislada para montar una pedalboard completa.",
     description:
       "El Pedalboard Pro combina distorsión, overdrive y un Tube Screamer con los cables y la fuente necesarios para alimentarlos. Es una base sólida para armar tu primera pedalboard profesional.",
+    images: productImages(
+      "Boss-DS-1-Distortion-frente.png",
+      "Boss-BD-2-Blues-Driver-frente.png",
+      "Ibanez-TS9-Tube-Screamer-frente.png",
+      "Fender-Cable-Instrumental-3m-arriba.png",
+      "Fuente-9V.png",
+    ),
     variants: [
       {
         id: "var-bundle-pedalboard-pro",

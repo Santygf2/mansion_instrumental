@@ -73,12 +73,13 @@ export function FavoritesView() {
               }
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="product-grid-depth grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {products.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                   priority={index < 3}
+                  index={index}
                 />
               ))}
             </div>

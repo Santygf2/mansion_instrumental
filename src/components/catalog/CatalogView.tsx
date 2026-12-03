@@ -504,11 +504,11 @@ export function CatalogView({ scope }: { scope: CatalogScope }) {
             ) : (
               <>
                 <div
-                  className={
+                  className={clsx(
                     filters.view === "grid"
-                      ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
-                      : "flex flex-col gap-3"
-                  }
+                      ? "product-grid-depth grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                      : "flex flex-col gap-3",
+                  )}
                 >
                   {paged.items.map((product, index) => (
                     <ProductCard
@@ -516,6 +516,7 @@ export function CatalogView({ scope }: { scope: CatalogScope }) {
                       product={product}
                       variant={filters.view}
                       priority={index < (filters.view === "grid" ? 3 : 2)}
+                      index={index}
                     />
                   ))}
                 </div>

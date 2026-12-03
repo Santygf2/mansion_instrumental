@@ -26,7 +26,7 @@ export const bajos: Product[] = [
       "Fender-Player-Precision-Bass-Sunburst-frente.png",
       "Fender-Player-Precision-Bass-Sunburst-atras.png",
     ),
-    hoverImage: "/images/products/Fender-Player-Precision-Bass-Sunburst-frente.png",
+    hoverImage: "/images/products/Fender-Player-Precision-Bass-negro-atras.png",
     variants: [
       {
         id: "var-pbass-black",
@@ -112,7 +112,7 @@ export const bajos: Product[] = [
       "Ibanez-SR300E-gris-frente.png",
       "Ibanez-SR300E-gris-atras.png",
     ),
-    hoverImage: "/images/products/Ibanez-SR300E-gris-frente.png",
+    hoverImage: "/images/products/Ibanez-SR300E-azul-atras.png",
     variants: [
       {
         id: "var-sr300e-cerulean",
@@ -197,6 +197,7 @@ export const bajos: Product[] = [
         sku: "IBA-SR305E-BK",
         label: "Black",
         color: { name: "Negro", hex: "#111111" },
+        images: productImages("Ibanez-SR305E-frente.png", "Ibanez-SR305E-atras.png"),
         price: 2_699_000,
         stock: 5,
       },
@@ -262,6 +263,10 @@ export const bajos: Product[] = [
         sku: "FEN-CB60SCE-NAT",
         label: "Natural",
         color: { name: "Natural", hex: "#C89B6A" },
+        images: productImages(
+          "Fender-CB-60SCE-Acoustic-Bass-frente.png",
+          "Fender-CB-60SCE-Acoustic-Bass-atras.png",
+        ),
         price: 1_999_000,
         stock: 6,
       },

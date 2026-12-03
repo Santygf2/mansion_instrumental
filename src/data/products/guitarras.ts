@@ -28,7 +28,7 @@ export const guitarras: Product[] = [
       "Fender-Player-II-Stratocaster-roja-frente.png",
       "Fender-Player-II-Stratocaster-roja-atras.png",
     ),
-    hoverImage: "/images/products/Fender-Player-II-Stratocaster-roja-frente.png",
+    hoverImage: "/images/products/Fender-Player-II-Stratocaster-negra-atras.png",
     variants: [
       {
         id: "var-strat-negro-diestro",
@@ -153,7 +153,7 @@ export const guitarras: Product[] = [
       "Squier-Classic-Vibe-'60s-Telecaster-blanca-frente.png",
       "Squier-Classic-Vibe-'60s-Telecaster-blanca-atras.png",
     ),
-    hoverImage: "/images/products/Squier-Classic-Vibe-'60s-Telecaster-blanca-frente.png",
+    hoverImage: "/images/products/Squier-Classic-Vibe-'60s-Telecaster-butterscotch-atras.png",
     variants: [
       {
         id: "var-cv60-tele-butterscotch",
@@ -242,6 +242,10 @@ export const guitarras: Product[] = [
         label: "Goldtop",
         color: { name: "Goldtop", hex: "#C9A45C" },
         orientation: "diestro",
+        images: productImages(
+          "Gibson-Les-Paul-Standard-'50s-frente.webp",
+          "Gibson-Les-Paul-Standard-'50s-atras.webp",
+        ),
         price: 8_999_000,
         compareAtPrice: 9_299_000,
         stock: 3,
@@ -252,6 +256,11 @@ export const guitarras: Product[] = [
         label: "Heritage Cherry Sunburst",
         color: { name: "Cherry Sunburst", hex: "#7A1F1A" },
         orientation: "diestro",
+        // No hay foto propia de este acabado: se reutiliza la vista real del modelo.
+        images: productImages(
+          "Gibson-Les-Paul-Standard-'50s-frente.webp",
+          "Gibson-Les-Paul-Standard-'50s-atras.webp",
+        ),
         price: 8_999_000,
         compareAtPrice: 9_299_000,
         stock: 7,
@@ -321,6 +330,7 @@ export const guitarras: Product[] = [
         sku: "YAM-F310-NAT",
         label: "Natural",
         color: { name: "Natural", hex: "#C89B6A" },
+        images: productImages("Yamaha F310-frente.png", "Yamaha-F310-atras.png"),
         price: 749_000,
         stock: 15,
       },
@@ -377,6 +387,7 @@ export const guitarras: Product[] = [
         sku: "YAM-FGX800C-NAT",
         label: "Natural",
         color: { name: "Natural", hex: "#C89B6A" },
+        images: productImages("Yamaha-FGX800C.png"),
         price: 1_899_000,
         stock: 5,
       },
@@ -439,6 +450,7 @@ export const guitarras: Product[] = [
         label: "Negro · Zurdo",
         color: { name: "Negro", hex: "#111111" },
         orientation: "zurdo",
+        images: productImages("Fender-Player-II-Telecaster-Left-Handed-atras.png"),
         price: 5_499_000,
         stock: 2,
       },
@@ -500,6 +512,10 @@ export const guitarras: Product[] = [
         label: "Natural · Zurdo",
         color: { name: "Natural", hex: "#C89B6A" },
         orientation: "zurdo",
+        images: productImages(
+          "Yamaha-FG800L-Left-Handed-frente.png",
+          "Yamaha-FG800L-Left-Handed-atras.png",
+        ),
         price: 1_599_000,
         stock: 6,
       },

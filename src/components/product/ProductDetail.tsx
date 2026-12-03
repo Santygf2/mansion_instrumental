@@ -146,6 +146,11 @@ export function ProductDetail({ slug }: { slug: string }) {
           <InstrumentViewer
             productName={product.name}
             images={galleryImages}
+            bundleImages={
+              product.isBundle
+                ? product.images.filter((image) => image.startsWith("/images/"))
+                : undefined
+            }
             selectedColorName={variant.color?.name}
             selectedColorHex={variant.color?.hex}
             model3dUrl={product.model3dUrl}

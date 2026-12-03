@@ -42,10 +42,10 @@ export function RelatedProducts({ product }: { product: Product }) {
           </p>
         </div>
       </div>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {related.map((candidate) => (
+      <ul className="product-grid-depth mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {related.map((candidate, index) => (
           <li key={candidate.id} className="min-w-0">
-            <ProductCard product={candidate} />
+            <ProductCard product={candidate} index={index} />
           </li>
         ))}
       </ul>

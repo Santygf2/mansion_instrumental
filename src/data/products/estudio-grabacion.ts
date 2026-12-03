@@ -269,6 +269,7 @@ export const estudioGrabacion: Product[] = [
       "Micrófono condensador cardioide de estudio con sonido detallado y precio accesible.",
     description:
       "El AT2020 es un condensador de gran diafragma muy popular para grabación de voz e instrumentos acústicos. Su respuesta detallada y su patrón cardioide lo convierten en una excelente primera opción para home studio.",
+    images: productImages("Audio-Technica-AT2020.svg"),
     variants: [
       {
         id: "var-at2020",

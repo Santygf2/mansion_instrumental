@@ -25,6 +25,7 @@ import {
 import { Dialog } from "@/components/ui/Dialog";
 import { resolveMeshColor, resolveModel3dConfig } from "@/lib/model3d";
 import type { Model3dConfig } from "@/types";
+import { BundleCollage } from "./BundleCollage";
 
 const ProductModel3D = dynamic(
   () => import("./ProductModel3D").then((module) => module.ProductModel3D),
@@ -51,6 +52,11 @@ function ModelPanelSkeleton() {
 export interface InstrumentViewerProps {
   productName: string;
   images: string[];
+  /**
+   * Fotos reales de los componentes de un combo. Si hay dos o más, la galería
+   * abre con una portada compuesta y luego recorre cada pieza.
+   */
+  bundleImages?: string[];
   selectedColorName?: string;
   selectedColorHex?: string;
   model3dUrl?: string;
@@ -78,6 +84,7 @@ function signature(value: string): string {
 export function InstrumentViewer({
   productName,
   images,
+  bundleImages,
   selectedColorName,
   selectedColorHex,
   model3dUrl,
@@ -85,7 +92,9 @@ export function InstrumentViewer({
   model3dConfig,
   className,
 }: InstrumentViewerProps) {
-  const imageKey = images.join("\u0001");
+  const bundlePhotos = bundleImages ?? [];
+  const hasCollage = bundlePhotos.length >= 2;
+  const imageKey = `${images.join("\u0001")}\u0002${bundlePhotos.join("\u0001")}`;
   const [view, setView] = useState<{ source: string; index: number }>({
     source: imageKey,
     index: 0,
@@ -121,12 +130,16 @@ export function InstrumentViewer({
     [selectedColorName, selectedColorHex, meshColorVariants, resolvedConfig.defaultColor],
   );
 
-  const total = images.length;
+  // La portada compuesta cuenta como una vista más del visor.
+  const total = images.length + (hasCollage ? 1 : 0);
   // Si cambió la galería (otra variante), el índice derivado vuelve a 0.
   const index = view.source === imageKey ? view.index : 0;
   const safeIndex = total > 0 ? Math.min(index, total - 1) : 0;
-  const activeImage = images[safeIndex] ?? images[0] ?? "";
+  const isCollage = hasCollage && safeIndex === 0;
+  const photoIndex = hasCollage ? Math.max(0, safeIndex - 1) : safeIndex;
+  const activeImage = images[photoIndex] ?? images[0] ?? "";
   const viewNumber = total > 0 ? safeIndex + 1 : 0;
+  const collageAlt = `${productName} — composición del combo`;
   const imageSignature = useMemo(() => signature(imageKey), [imageKey]);
 
   useEffect(() => {
@@ -157,11 +170,17 @@ export function InstrumentViewer({
 
   const altFor = useMemo(
     () =>
-      (position: number): string =>
-        `${productName} — vista ${position + 1} de ${Math.max(total, 1)}${
-          selectedColorName ? ` (${selectedColorName})` : ""
-        }`,
-    [productName, selectedColorName, total],
+      (displayIndex: number): string => {
+        if (hasCollage && displayIndex === 0) {
+          return `${productName} — composición del combo`;
+        }
+        const photoPosition = hasCollage ? displayIndex - 1 : displayIndex;
+        return `${productName} — vista ${photoPosition + 1} de ${Math.max(
+          images.length,
+          1,
+        )}${selectedColorName ? ` (${selectedColorName})` : ""}`;
+      },
+    [productName, selectedColorName, images.length, hasCollage],
   );
 
   function selectImage(nextIndex: number) {
@@ -214,7 +233,7 @@ export function InstrumentViewer({
   }
 
   function handleMouseMove(event: ReactMouseEvent<HTMLButtonElement>) {
-    if (!finePointer || total === 0) return;
+    if (!finePointer || total === 0 || isCollage) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -380,20 +399,48 @@ export function InstrumentViewer({
             aria-label="Miniaturas de la galería"
             className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-col md:overflow-visible md:pb-0"
           >
+            {hasCollage ? (
+              <button
+                ref={(node) => {
+                  thumbRefs.current[0] = node;
+                }}
+                type="button"
+                aria-current={safeIndex === 0 ? "true" : undefined}
+                aria-label="Ver la composición del combo"
+                tabIndex={safeIndex === 0 ? 0 : -1}
+                onClick={() => selectImage(0)}
+                onKeyDown={(event) => handleThumbKeyDown(event, 0)}
+                className={clsx(
+                  "relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-surface-2 transition-all duration-fast ease-standard md:size-[72px]",
+                  safeIndex === 0
+                    ? "border-accent ring-2 ring-accent/40"
+                    : "border-border opacity-70 hover:border-border-strong hover:opacity-100",
+                )}
+              >
+                <BundleCollage
+                  images={bundlePhotos}
+                  alt={collageAlt}
+                  sizes="144px"
+                  compact
+                  className="h-full w-full"
+                />
+              </button>
+            ) : null}
             {images.map((image, position) => {
-              const selected = position === safeIndex;
+              const displayIndex = position + (hasCollage ? 1 : 0);
+              const selected = displayIndex === safeIndex;
               return (
                 <button
                   key={`${image.slice(-24)}-${position}`}
                   ref={(node) => {
-                    thumbRefs.current[position] = node;
+                    thumbRefs.current[displayIndex] = node;
                   }}
                   type="button"
                   aria-current={selected ? "true" : undefined}
-                  aria-label={`Ver vista ${position + 1} de ${total}`}
+                  aria-label={`Ver vista ${position + 1} de ${images.length}`}
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => selectImage(position)}
-                  onKeyDown={(event) => handleThumbKeyDown(event, position)}
+                  onClick={() => selectImage(displayIndex)}
+                  onKeyDown={(event) => handleThumbKeyDown(event, displayIndex)}
                   className={clsx(
                     "relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-surface-2 transition-all duration-fast ease-standard md:size-[72px]",
                     selected
@@ -407,7 +454,7 @@ export function InstrumentViewer({
                     width={144}
                     height={144}
                     unoptimized
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain p-1"
                   />
                 </button>
               );
@@ -424,23 +471,37 @@ export function InstrumentViewer({
                 }}
                 onMouseMove={handleMouseMove}
                 onMouseLeave={() => setLens(null)}
-                aria-label={`Ampliar imagen de ${productName}`}
+                aria-label={
+                  isCollage
+                    ? `Ampliar composición de ${productName}`
+                    : `Ampliar imagen de ${productName}`
+                }
                 className={clsx(
                   "group relative block aspect-square w-full overflow-hidden rounded-xl border border-border bg-surface-2",
                   finePointer ? "cursor-zoom-in" : "cursor-pointer",
                 )}
               >
-                <Image
-                  key={`${safeIndex}-${imageSignature}`}
-                  src={activeImage}
-                  alt={altFor(safeIndex)}
-                  width={960}
-                  height={960}
-                  unoptimized
-                  priority={safeIndex === 0}
-                  sizes="(max-width: 768px) 100vw, 60vw"
-                  className="h-full w-full animate-fade-in object-cover"
-                />
+                {isCollage ? (
+                  <BundleCollage
+                    images={bundlePhotos}
+                    alt={collageAlt}
+                    priority={safeIndex === 0}
+                    sizes="(max-width: 768px) 100vw, 60vw"
+                    className="absolute inset-0"
+                  />
+                ) : (
+                  <Image
+                    key={`${safeIndex}-${imageSignature}`}
+                    src={activeImage}
+                    alt={altFor(safeIndex)}
+                    width={960}
+                    height={960}
+                    unoptimized
+                    priority={safeIndex === 0}
+                    sizes="(max-width: 768px) 100vw, 60vw"
+                    className="h-full w-full animate-fade-in object-contain p-4 sm:p-6"
+                  />
+                )}
 
                 {selectedColorName ? (
                   <span className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-border bg-bg/80 px-3 py-1 text-xs text-text backdrop-blur">
@@ -448,7 +509,7 @@ export function InstrumentViewer({
                   </span>
                 ) : null}
 
-                {lens ? (
+                {lens && !isCollage ? (
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute z-10 hidden rounded-lg border border-white/40 shadow-pop md:block"
@@ -504,15 +565,26 @@ export function InstrumentViewer({
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <Image
-            key={`lightbox-${safeIndex}-${imageSignature}`}
-            src={activeImage}
-            alt={altFor(safeIndex)}
-            width={1280}
-            height={1280}
-            unoptimized
-            className="max-h-[64dvh] w-auto animate-fade-in rounded-lg object-contain"
-          />
+          {isCollage ? (
+            <div className="aspect-square w-full max-w-[64dvh] overflow-hidden rounded-lg">
+              <BundleCollage
+                images={bundlePhotos}
+                alt={collageAlt}
+                sizes="(max-width: 768px) 100vw, 60vw"
+                className="h-full w-full"
+              />
+            </div>
+          ) : (
+            <Image
+              key={`lightbox-${safeIndex}-${imageSignature}`}
+              src={activeImage}
+              alt={altFor(safeIndex)}
+              width={1280}
+              height={1280}
+              unoptimized
+              className="max-h-[64dvh] w-auto animate-fade-in rounded-lg object-contain"
+            />
+          )}
           {total > 1 ? (
             <>
               <button
@@ -536,30 +608,55 @@ export function InstrumentViewer({
         </div>
 
         <div className="flex gap-2 overflow-x-auto border-t border-border px-4 py-3">
-          {images.map((image, position) => (
+          {hasCollage ? (
             <button
-              key={`lightbox-thumb-${position}`}
               type="button"
-              aria-current={position === safeIndex ? "true" : undefined}
-              aria-label={`Ver vista ${position + 1} de ${total} en pantalla completa`}
-              onClick={() => selectImage(position)}
+              aria-current={safeIndex === 0 ? "true" : undefined}
+              aria-label="Ver la composición del combo en pantalla completa"
+              onClick={() => selectImage(0)}
               className={clsx(
                 "relative size-14 shrink-0 cursor-pointer overflow-hidden rounded-md border bg-surface-2 transition-all duration-fast",
-                position === safeIndex
+                safeIndex === 0
                   ? "border-accent ring-2 ring-accent/40"
                   : "border-border opacity-70 hover:opacity-100",
               )}
             >
-              <Image
-                src={image}
-                alt=""
-                width={112}
-                height={112}
-                unoptimized
-                className="h-full w-full object-cover"
+              <BundleCollage
+                images={bundlePhotos}
+                alt={collageAlt}
+                sizes="112px"
+                compact
+                className="h-full w-full"
               />
             </button>
-          ))}
+          ) : null}
+          {images.map((image, position) => {
+            const displayIndex = position + (hasCollage ? 1 : 0);
+            return (
+              <button
+                key={`lightbox-thumb-${position}`}
+                type="button"
+                aria-current={displayIndex === safeIndex ? "true" : undefined}
+                aria-label={`Ver vista ${position + 1} de ${images.length} en pantalla completa`}
+                onClick={() => selectImage(displayIndex)}
+                className={clsx(
+                  "relative size-14 shrink-0 cursor-pointer overflow-hidden rounded-md border bg-surface-2 transition-all duration-fast",
+                  displayIndex === safeIndex
+                    ? "border-accent ring-2 ring-accent/40"
+                    : "border-border opacity-70 hover:opacity-100",
+                )}
+              >
+                <Image
+                  src={image}
+                  alt=""
+                  width={112}
+                  height={112}
+                  unoptimized
+                  className="h-full w-full object-contain p-1"
+                />
+              </button>
+            );
+          })}
         </div>
       </Dialog>
     </div>
