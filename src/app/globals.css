@@ -1004,3 +1004,105 @@
     margin: 14mm;
   }
 }
+
+/* ── Liquid Glass compartido ──────────────────────────────────────────────
+   Superficie translúcida para checkout, rastreo y paneles. Se declara en la
+   capa components para que las utilidades de Tailwind (bordes, fondos y
+   sombras de selección) puedan sobrescribirla sin pelear con !important. */
+@layer components {
+  .liquid-glass-panel {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background:
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.06) 0%,
+        rgba(255, 255, 255, 0.018) 42%,
+        rgba(255, 255, 255, 0.004) 100%
+      );
+    backdrop-filter: blur(20px) saturate(155%);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 24px 60px -34px rgba(0, 0, 0, 0.85);
+  }
+
+  .liquid-glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.05),
+      transparent 34%
+    );
+    opacity: 0.8;
+  }
+
+  .liquid-glass-strong {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background:
+      linear-gradient(
+        140deg,
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.025) 46%,
+        rgba(245, 158, 11, 0.02) 100%
+      );
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+      0 28px 70px -36px rgba(0, 0, 0, 0.9),
+      0 0 46px -22px rgba(245, 158, 11, 0.28);
+  }
+
+  .liquid-glass-inset {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.025);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+
+  .liquid-glass-highlight {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .liquid-glass-highlight::after {
+    content: "";
+    position: absolute;
+    inset: -40% -20%;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.1) 48%,
+      transparent 58%
+    );
+    transform: translateX(-60%);
+    animation: liquidSheen 7s ease-in-out infinite;
+  }
+}
+
+@keyframes liquidSheen {
+  0%,
+  55% {
+    transform: translateX(-60%);
+  }
+  75%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+/* Controles nativos del checkout y del admin en modo oscuro. */
+input[type="date"],
+input[type="datetime-local"],
+select {
+  color-scheme: dark;
+}

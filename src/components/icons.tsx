@@ -189,6 +189,54 @@ export function CreditCardIcon({ size = 22, ...props }: IconProps) {
   );
 }
 
+export function LockIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <rect x="4.5" y="10" width="15" height="10" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      <path d="M12 14v2" />
+    </svg>
+  );
+}
+
+export function PlaneIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M10.5 20.5 12 16l8-4.5 1.5-3.5-2-2-3.5 1.5L11.5 15l-4.5 1.5-2-2-1.5 2 3 3Z" />
+      <path d="m8 16-4 4" />
+    </svg>
+  );
+}
+
+export function MapPinIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
+      <circle cx="12" cy="11" r="2.2" />
+    </svg>
+  );
+}
+
+export function HomeIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="m4 10 8-6 8 6" />
+      <path d="M6 9.5V20h12V9.5" />
+      <path d="M10 20v-5h4v5" />
+    </svg>
+  );
+}
+
+export function GlobeIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <path d="M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.3-3.6-8.5s1.2-6.1 3.6-8.5Z" />
+    </svg>
+  );
+}
+
 export function HeadphonesIcon({ size = 22, ...props }: IconProps) {
   return (
     <svg {...iconBase(size)} {...props}>

@@ -15,14 +15,18 @@ import {
   verifyCode,
 } from "@/lib/rules";
 import { getAvailableStock } from "@/lib/stock";
+import { addBusinessDays, isLogisticsStage, LOGISTICS_LABELS } from "@/lib/tracking";
 import type {
   AppNotification,
   CheckoutSession,
+  LogisticsStage,
   Order,
   OrderItem,
   OrderStatus,
+  PaymentMethod,
   Product,
   ProductVariant,
+  PsePersonType,
   Result,
   Review,
   WarrantyTicket,
@@ -42,6 +46,25 @@ export interface ResolvePaymentInput {
   orderId: string;
   outcome: "APPROVED" | "DECLINED";
   cardLast4: string;
+  method?: PaymentMethod;
+  methodLabel?: string;
+  cardBrand?: string;
+  bank?: string;
+  payerType?: PsePersonType;
+  /** Datos resueltos por el backend de Wompi. */
+  transactionId?: string;
+  invoiceNumber?: string;
+  reference?: string;
+  paidAt?: string;
+  emailPreviewUrl?: string;
+}
+
+export interface UpdateOrderLogisticsInput {
+  stage: LogisticsStage;
+  estimatedDelivery?: string;
+  deliveryWindow?: string;
+  carrier?: string;
+  trackingNumber?: string;
 }
 
 export interface AddReviewInput {
@@ -86,6 +109,11 @@ export interface StoreActions {
     to: OrderStatus,
     tracking?: { carrier: string; trackingNumber: string },
   ): Result<Order>;
+  updateOrderLogistics(
+    orderId: string,
+    input: UpdateOrderLogisticsInput,
+  ): Result<Order>;
+  mergeServerOrders(orders: Order[]): Result;
   setTicketStatus(
     ticketId: string,
     status: WarrantyTicket["status"],
@@ -289,10 +317,11 @@ function createActions(
         total: totals.total,
         status: "PENDING",
         payment: {
-          provider: "WOMPI_SANDBOX",
+          provider: "WOMPI",
           transactionId: "",
           status: "PENDING",
           method: "CARD",
+          methodLabel: "Tarjeta de crédito / débito",
           cardLast4: "",
         },
         statusHistory: [{ status: "PENDING", at: now }],
@@ -310,16 +339,25 @@ function createActions(
       if (!order) return fail("Orden no encontrada.");
       if (order.status !== "PENDING") return fail("La orden ya fue procesada.");
       const now = nowIso();
+      const paymentDetails = {
+        method: input.method ?? order.payment.method,
+        methodLabel: input.methodLabel ?? order.payment.methodLabel,
+        cardLast4: input.cardLast4,
+        cardBrand: input.cardBrand,
+        bank: input.bank,
+        payerType: input.payerType,
+      };
 
       if (input.outcome === "DECLINED") {
         const declined: Order = {
           ...order,
+          reference: input.reference ?? order.reference,
           status: "DECLINED",
           payment: {
             ...order.payment,
-            transactionId: createId("txn"),
+            ...paymentDetails,
+            transactionId: input.transactionId ?? createId("txn"),
             status: "DECLINED",
-            cardLast4: input.cardLast4,
           },
           statusHistory: [...order.statusHistory, { status: "DECLINED", at: now }],
           updatedAt: now,
@@ -342,31 +380,52 @@ function createActions(
         }
       }
 
-      // Factura incremental por año: MI-2026-000001.
-      const year = now.slice(0, 4);
-      let maxInvoice = 0;
-      for (const candidate of state.orders) {
-        if (!candidate.invoiceNumber) continue;
-        const match = /^MI-(\d{4})-(\d{6})$/.exec(candidate.invoiceNumber);
-        if (!match) continue;
-        const [, matchYear, sequence] = match;
-        if (matchYear !== year || sequence === undefined) continue;
-        const value = Number(sequence);
-        if (Number.isFinite(value)) maxInvoice = Math.max(maxInvoice, value);
+      // Factura incremental por año: MI-2026-000001. Si el backend ya asignó
+      // una factura, se respeta para que el correo y la confirmación coincidan.
+      let invoiceNumber = input.invoiceNumber;
+      if (!invoiceNumber) {
+        const year = now.slice(0, 4);
+        let maxInvoice = 0;
+        for (const candidate of state.orders) {
+          if (!candidate.invoiceNumber) continue;
+          const match = /^MI-(\d{4})-(\d{6})$/.exec(candidate.invoiceNumber);
+          if (!match) continue;
+          const [, matchYear, sequence] = match;
+          if (matchYear !== year || sequence === undefined) continue;
+          const value = Number(sequence);
+          if (Number.isFinite(value)) maxInvoice = Math.max(maxInvoice, value);
+        }
+        invoiceNumber = `MI-${year}-${String(maxInvoice + 1).padStart(6, "0")}`;
       }
-      const invoiceNumber = `MI-${year}-${String(maxInvoice + 1).padStart(6, "0")}`;
+
+      const paidAt = input.paidAt ?? now;
+      const etaDays = order.shippingMethodId === "express" ? 2 : 4;
 
       const paid: Order = {
         ...order,
+        reference: input.reference ?? order.reference,
         invoiceNumber,
         status: "PAID",
         payment: {
           ...order.payment,
-          transactionId: createId("txn"),
+          ...paymentDetails,
+          transactionId: input.transactionId ?? createId("txn"),
           status: "APPROVED",
-          cardLast4: input.cardLast4,
-          paidAt: now,
+          paidAt,
         },
+        logistics: order.logistics ?? {
+          stage: "CONFIRMED",
+          estimatedDelivery:
+            order.shippingMethodId === "recogida"
+              ? paidAt.slice(0, 10)
+              : addBusinessDays(paidAt, etaDays),
+          deliveryWindow:
+            order.shippingMethodId === "recogida"
+              ? "10:00 AM – 6:00 PM"
+              : "2:00 PM – 5:00 PM",
+          updatedAt: now,
+        },
+        emailPreviewUrl: input.emailPreviewUrl,
         statusHistory: [...order.statusHistory, { status: "PAID", at: now }],
         updatedAt: now,
       };
@@ -382,6 +441,88 @@ function createActions(
         clearCart: true,
       });
       return success(paid);
+    },
+
+    updateOrderLogistics(orderId, input) {
+      const state = getState();
+      const order = state.orders.find((candidate) => candidate.id === orderId);
+      if (!order) return fail("Orden no encontrada.");
+      if (!isLogisticsStage(input.stage)) return fail("Etapa logística no válida.");
+      if (order.status === "PENDING" || order.status === "DECLINED") {
+        return fail("Solo los pedidos pagados pueden actualizar su rastreo.");
+      }
+      const now = nowIso();
+      const stage = input.stage;
+
+      let nextStatus: OrderStatus = order.status;
+      if (stage === "DELIVERED") {
+        nextStatus = "DELIVERED";
+      } else if (stage === "CONFIRMED" || stage === "PACKING") {
+        nextStatus = "PAID";
+      } else {
+        nextStatus = "SHIPPED";
+      }
+
+      const inTransit = stage !== "CONFIRMED" && stage !== "PACKING";
+      const carrier =
+        input.carrier?.trim() ||
+        order.tracking?.carrier ||
+        (inTransit ? "Servientrega" : "");
+      const trackingNumber =
+        input.trackingNumber?.trim() ||
+        order.tracking?.trackingNumber ||
+        (inTransit ? `MI${Date.now().toString().slice(-10)}` : "");
+      const shippedAt =
+        order.tracking?.shippedAt ||
+        (inTransit ? now : "");
+      const tracking =
+        carrier && trackingNumber
+          ? {
+              carrier,
+              trackingNumber,
+              shippedAt: shippedAt || now,
+              deliveredAt:
+                stage === "DELIVERED"
+                  ? (order.tracking?.deliveredAt ?? now)
+                  : undefined,
+            }
+          : order.tracking;
+
+      const nextHistory =
+        nextStatus === order.status
+          ? order.statusHistory
+          : [...order.statusHistory, { status: nextStatus, at: now }];
+
+      const updated: Order = {
+        ...order,
+        status: nextStatus,
+        logistics: {
+          stage,
+          estimatedDelivery:
+            input.estimatedDelivery || order.logistics?.estimatedDelivery,
+          deliveryWindow: input.deliveryWindow || order.logistics?.deliveryWindow,
+          updatedAt: now,
+        },
+        tracking,
+        statusHistory: nextHistory,
+        updatedAt: now,
+      };
+
+      const notification: AppNotification = {
+        id: createId("ntf"),
+        email: order.email,
+        orderId: order.id,
+        message: `Tu orden ${order.reference} avanzó a: ${LOGISTICS_LABELS[stage]}.`,
+        createdAt: now,
+        read: false,
+      };
+      dispatch({ type: "ADMIN_ORDER_LOGISTICS", order: updated, notification });
+      return success(updated);
+    },
+
+    mergeServerOrders(orders) {
+      dispatch({ type: "ADMIN_ORDERS_MERGE", orders });
+      return success(undefined);
     },
 
     verifyPostsale(email, code) {

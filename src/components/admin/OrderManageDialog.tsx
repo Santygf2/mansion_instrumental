@@ -16,8 +16,15 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/ToastProvider";
 import { formatCOP } from "@/lib/format";
 import { placeholderImage } from "@/lib/placeholder-image";
+import {
+  LOGISTICS_STAGES,
+  deriveLogisticsStage,
+  getDeliveryWindow,
+  getEstimatedDelivery,
+  isLogisticsStage,
+} from "@/lib/tracking";
 import { useStore } from "@/store/useStore";
-import type { Order } from "@/types";
+import type { LogisticsStage, Order } from "@/types";
 import {
   CARRIERS,
   ORDER_STATUS_LABELS,
@@ -71,44 +78,67 @@ function OrderManageContent({
 }) {
   const { actions } = useStore();
   const { showToast } = useToast();
-  const [carrier, setCarrier] = useState("");
-  const [trackingNumber, setTrackingNumber] = useState("");
+  const [stage, setStage] = useState<LogisticsStage>(() =>
+    deriveLogisticsStage(order),
+  );
+  const [estimatedDate, setEstimatedDate] = useState(() =>
+    getEstimatedDelivery(order).slice(0, 10),
+  );
+  const [deliveryWindow, setDeliveryWindow] = useState(() =>
+    getDeliveryWindow(order),
+  );
+  const [carrier, setCarrier] = useState(order.tracking?.carrier ?? "");
+  const [trackingNumber, setTrackingNumber] = useState(
+    order.tracking?.trackingNumber ?? "",
+  );
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  function handleShip(event: FormEvent<HTMLFormElement>) {
+  async function handleLogistics(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!carrier.trim()) {
-      setError("Selecciona o escribe la empresa transportadora.");
+    if (saving) return;
+    if (order.status === "PENDING" || order.status === "DECLINED") {
+      setError("Solo los pedidos pagados pueden actualizar su rastreo.");
       return;
     }
-    if (!trackingNumber.trim()) {
-      setError("Ingresa el número de guía del despacho.");
-      return;
-    }
-    const result = actions.setOrderStatus(order.id, "SHIPPED", {
-      carrier: carrier.trim(),
-      trackingNumber: trackingNumber.trim(),
+    setSaving(true);
+    setError(null);
+    const result = actions.updateOrderLogistics(order.id, {
+      stage,
+      estimatedDelivery: estimatedDate || undefined,
+      deliveryWindow: deliveryWindow.trim() || undefined,
+      carrier: carrier.trim() || undefined,
+      trackingNumber: trackingNumber.trim() || undefined,
     });
     if (!result.ok) {
       setError(result.error);
       showToast(result.error, "danger");
+      setSaving(false);
       return;
     }
-    setError(null);
-    showToast(
-      `Guía ${trackingNumber.trim()} registrada. Notificación enviada a ${order.email}.`,
-      "success",
-    );
-  }
 
-  function handleDeliver() {
-    const result = actions.setOrderStatus(order.id, "DELIVERED");
-    if (!result.ok) {
-      showToast(result.error, "danger");
-      return;
+    try {
+      const response = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(process.env.NEXT_PUBLIC_ADMIN_API_TOKEN
+            ? { "x-admin-token": process.env.NEXT_PUBLIC_ADMIN_API_TOKEN }
+            : {}),
+        },
+        body: JSON.stringify({ order: result.data }),
+      });
+      if (!response.ok) throw new Error("sync failed");
+    } catch {
+      showToast(
+        "Se guardó en este navegador, pero no se pudo sincronizar con el rastreo.",
+        "danger",
+      );
     }
+
+    setSaving(false);
     showToast(
-      `Pedido ${order.reference} entregado. Reseña verificada habilitada para ${order.email}.`,
+      `Rastreo actualizado: ${LOGISTICS_STAGES.find((item) => item.id === stage)?.label ?? stage}.`,
       "success",
     );
   }
@@ -286,24 +316,32 @@ function OrderManageContent({
       <section className="border-t border-border px-5 py-4 sm:px-6">
         <h3 className="flex items-center gap-1.5 font-spec text-[11px] uppercase tracking-[0.14em] text-text-muted">
           <TruckIcon size={15} className="text-accent" />
-          Gestión de despacho
+          Rastreo logístico
         </h3>
 
-        {order.status === "PAID" ? (
+        {order.status === "PENDING" ? (
+          <p className="mt-3 rounded-lg border border-border bg-bg/35 p-3 text-sm text-text-muted">
+            La orden aún no tiene un pago aprobado. El rastreo se habilita cuando Wompi
+            confirma el pago.
+          </p>
+        ) : order.status === "DECLINED" ? (
+          <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
+            Wompi rechazó el pago de esta orden. No se puede despachar.
+          </p>
+        ) : (
           <form
-            onSubmit={handleShip}
+            onSubmit={handleLogistics}
             noValidate
-            className="mt-3 rounded-lg border border-accent/30 bg-accent/5 p-3 sm:p-4"
+            className="mt-3 rounded-xl border border-accent/25 bg-accent/[0.04] p-3 sm:p-4"
           >
-            <p className="text-sm font-medium text-text">Registrar despacho</p>
+            <p className="text-sm font-medium text-text">Estado y entrega estimada</p>
             <p className="mt-1 text-xs text-text-muted">
-              Al confirmar, la orden pasa a SHIPPED y se crea una notificación
-              para el cliente.
+              El cliente ve estos datos en /rastreo después de validar su código de 6 dígitos.
             </p>
 
             {error ? (
               <p
-                id="order-ship-error"
+                id="order-logistics-error"
                 role="alert"
                 className="mt-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger"
               >
@@ -312,11 +350,66 @@ function OrderManageContent({
             ) : null}
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="order-carrier"
-                  className="text-sm font-medium text-text"
+              <div className="sm:col-span-2">
+                <label htmlFor="order-stage" className="text-sm font-medium text-text">
+                  Etapa logística
+                </label>
+                <select
+                  id="order-stage"
+                  value={stage}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (isLogisticsStage(value)) setStage(value);
+                    if (error) setError(null);
+                  }}
+                  className={inputClass(Boolean(error))}
                 >
+                  {LOGISTICS_STAGES.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-text-muted">
+                  {LOGISTICS_STAGES.find((item) => item.id === stage)?.description}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="order-estimated-date" className="text-sm font-medium text-text">
+                  Fecha estimada de entrega
+                </label>
+                <input
+                  id="order-estimated-date"
+                  type="date"
+                  value={estimatedDate}
+                  onChange={(event) => {
+                    setEstimatedDate(event.target.value);
+                    if (error) setError(null);
+                  }}
+                  className={clsx(inputClass(Boolean(error)), "font-spec")}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="order-window" className="text-sm font-medium text-text">
+                  Franja horaria estimada
+                </label>
+                <input
+                  id="order-window"
+                  type="text"
+                  value={deliveryWindow}
+                  onChange={(event) => {
+                    setDeliveryWindow(event.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="2:00 PM – 5:00 PM"
+                  className={inputClass(Boolean(error))}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="order-carrier" className="text-sm font-medium text-text">
                   Empresa transportadora
                 </label>
                 <input
@@ -328,8 +421,6 @@ function OrderManageContent({
                     setCarrier(event.target.value);
                     if (error) setError(null);
                   }}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "order-ship-error" : undefined}
                   placeholder="Servientrega"
                   className={inputClass(Boolean(error))}
                 />
@@ -339,11 +430,9 @@ function OrderManageContent({
                   ))}
                 </datalist>
               </div>
+
               <div>
-                <label
-                  htmlFor="order-tracking"
-                  className="text-sm font-medium text-text"
-                >
+                <label htmlFor="order-tracking" className="text-sm font-medium text-text">
                   Número de guía
                 </label>
                 <input
@@ -355,148 +444,31 @@ function OrderManageContent({
                     setTrackingNumber(event.target.value);
                     if (error) setError(null);
                   }}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "order-ship-error" : undefined}
                   placeholder="1001234567"
                   className={clsx(inputClass(Boolean(error)), "font-spec")}
                 />
               </div>
             </div>
 
+            {stage === "DELIVERED" ? (
+              <p className="mt-3 flex items-center gap-1.5 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-xs text-success">
+                <CheckIcon size={14} />
+                Al guardar, la orden queda entregada y se habilita la reseña verificada.
+              </p>
+            ) : null}
+
             <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="outline" onClick={onClose}>
                 Cerrar
               </Button>
-              <Button type="submit">
+              <Button type="submit" disabled={saving}>
                 <TruckIcon size={16} />
-                Marcar como enviada
+                {saving ? "Guardando…" : "Guardar rastreo"}
               </Button>
             </div>
           </form>
-        ) : null}
-
-        {order.status === "SHIPPED" ? (
-          <ShippedPanel
-            order={order}
-            onDeliver={handleDeliver}
-            onClose={onClose}
-          />
-        ) : null}
-
-        {order.status === "DELIVERED" ? (
-          <DeliveredPanel order={order} onClose={onClose} />
-        ) : null}
-
-        {order.status === "PENDING" ? (
-          <p className="mt-3 rounded-lg border border-border bg-bg/35 p-3 text-sm text-text-muted">
-            La orden aún no tiene un pago aprobado. Solo las órdenes PAID pueden
-            pasar a SHIPPED.
-          </p>
-        ) : null}
-
-        {order.status === "DECLINED" ? (
-          <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
-            Wompi rechazó el pago de esta orden. No se puede despachar.
-          </p>
-        ) : null}
+        )}
       </section>
-    </div>
-  );
-}
-
-function ShippedPanel({
-  order,
-  onDeliver,
-  onClose,
-}: {
-  order: Order;
-  onDeliver: () => void;
-  onClose: () => void;
-}) {
-  const tracking = order.tracking;
-  if (!tracking) {
-    return (
-      <p className="mt-3 rounded-lg border border-border bg-bg/35 p-3 text-sm text-text-muted">
-        La orden está marcada como enviada, pero no tiene datos de guía.
-      </p>
-    );
-  }
-
-  return (
-    <div className="mt-3 rounded-lg border border-info/30 bg-info/5 p-3 sm:p-4">
-      <p className="flex items-center gap-2 text-sm font-medium text-text">
-        <TruckIcon size={17} className="text-info" />
-        En camino con {tracking.carrier}
-      </p>
-      <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-xs text-text-muted">Número de guía</dt>
-          <dd className="font-spec text-text">{tracking.trackingNumber}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-text-muted">Despachado</dt>
-          <dd className="text-text">{formatDateTime(tracking.shippedAt)}</dd>
-        </div>
-      </dl>
-      <p className="mt-2 text-xs text-text-muted">
-        La notificación al cliente ya fue creada. Al marcar como entregada se
-        habilita la reseña verificada en /rastreo.
-      </p>
-      <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={onClose}>
-          Cerrar
-        </Button>
-        <Button onClick={onDeliver}>
-          <CheckIcon size={16} />
-          Marcar como entregada
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function DeliveredPanel({
-  order,
-  onClose,
-}: {
-  order: Order;
-  onClose: () => void;
-}) {
-  const tracking = order.tracking;
-  return (
-    <div className="mt-3 rounded-lg border border-success/30 bg-success/5 p-3 sm:p-4">
-      <p className="flex items-center gap-2 text-sm font-medium text-success">
-        <CheckIcon size={17} />
-        Pedido entregado
-      </p>
-      <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-3">
-        <div>
-          <dt className="text-xs text-text-muted">Transportadora</dt>
-          <dd className="text-text">{tracking?.carrier ?? "—"}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-text-muted">Número de guía</dt>
-          <dd className="font-spec text-text">
-            {tracking?.trackingNumber ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-text-muted">Entregado</dt>
-          <dd className="text-text">
-            {tracking?.deliveredAt
-              ? formatDateTime(tracking.deliveredAt)
-              : "—"}
-          </dd>
-        </div>
-      </dl>
-      <p className="mt-2 text-xs text-text-muted">
-        La reseña verificada quedó habilitada para {order.email} en /rastreo.
-      </p>
-      <div className="mt-3 flex justify-end">
-        <Button variant="outline" onClick={onClose}>
-          Cerrar
-        </Button>
-      </div>
     </div>
   );
 }

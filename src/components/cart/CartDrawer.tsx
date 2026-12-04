@@ -606,7 +606,7 @@ export function CartDrawer() {
                 </Button>
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-text-muted">
                   <LockIcon size={12} />
-                  Pago cifrado · Wompi Sandbox · IVA incluido
+                  Pago cifrado · Procesado por Wompi · IVA incluido
                 </p>
               </div>
             </footer>

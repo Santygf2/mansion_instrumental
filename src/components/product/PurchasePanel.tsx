@@ -305,7 +305,7 @@ export function PurchasePanel({
         </li>
         <li className="flex items-center gap-2">
           <CreditCardIcon size={16} className="shrink-0 text-info" />
-          Pago seguro con Wompi (modo prueba)
+          Pago seguro con Wompi
         </li>
         <li className="flex items-center gap-2">
           <TruckIcon size={16} className="shrink-0 text-accent" />

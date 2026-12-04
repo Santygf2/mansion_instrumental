@@ -2,7 +2,7 @@
 
 // Consola de administración: banner, KPIs y tres pestañas de gestión.
 import clsx from "clsx";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ReturnIcon, ShieldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { getAdminKpis } from "@/lib/admin";
 import { formatCOP } from "@/lib/format";
 import { useStore } from "@/store/useStore";
+import type { Order } from "@/types";
 import { AdminOrders } from "./AdminOrders";
 import { AdminProducts } from "./AdminProducts";
 import { AdminTickets } from "./AdminTickets";
@@ -91,6 +92,35 @@ export function AdminDashboard() {
   const [resetOpen, setResetOpen] = useState(false);
   const [adminSession, setAdminSession] = useState(0);
 
+  // Trae al store los pedidos reales del servidor (incluidos los creados en
+  // otros navegadores) para poder gestionarlos desde esta consola.
+  useEffect(() => {
+    if (!isHydrated) return;
+    const controller = new AbortController();
+    let cancelled = false;
+    fetch("/api/admin/orders", {
+      signal: controller.signal,
+      headers: process.env.NEXT_PUBLIC_ADMIN_API_TOKEN
+        ? { "x-admin-token": process.env.NEXT_PUBLIC_ADMIN_API_TOKEN }
+        : undefined,
+    })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as { ok?: boolean; orders?: Order[] };
+      })
+      .then((payload) => {
+        if (cancelled || !payload?.ok || !Array.isArray(payload.orders)) return;
+        actions.mergeServerOrders(payload.orders);
+      })
+      .catch(() => {
+        // La consola sigue operando con los datos locales si el API no responde.
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [actions, isHydrated]);
+
   const kpis = useMemo(
     () => getAdminKpis(state.products, state.orders),
     [state.products, state.orders],
@@ -147,7 +177,7 @@ export function AdminDashboard() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="accent">Sin login · demo local</Badge>
-            <Badge tone="neutral">Datos en localStorage</Badge>
+            <Badge tone="neutral">localStorage + servidor</Badge>
           </div>
         </header>
 

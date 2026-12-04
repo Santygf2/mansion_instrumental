@@ -160,7 +160,11 @@ export function InvoiceDialog({ order, onClose }: InvoiceDialogProps) {
             <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:justify-between">
               <div className="max-w-sm text-[11px] leading-relaxed text-slate-500">
                 <p>
-                  Pago: Wompi Sandbox · Tarjeta •••• {order.payment.cardLast4 || "—"}
+                  Pago: Wompi ·{" "}
+                  {order.payment.methodLabel ??
+                    (order.payment.method === "CARD"
+                      ? `Tarjeta •••• ${order.payment.cardLast4 || "—"}`
+                      : order.payment.method)}
                 </p>
                 <p>
                   Transacción:{" "}

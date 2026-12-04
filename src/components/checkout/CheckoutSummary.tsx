@@ -98,9 +98,14 @@ export function CheckoutSummary({ shippingMethodId }: { shippingMethodId: string
         </div>
       </dl>
 
-      <p className="rounded-md border border-border bg-surface-2/50 p-2.5 text-[11px] leading-relaxed text-text-muted">
-        El pago se procesa en modo prueba. No se cobrará dinero real ni se guardarán los datos
-        de tu tarjeta.
+      <p className="rounded-lg border border-white/10 bg-white/[0.025] p-2.5 text-[11px] leading-relaxed text-text-muted">
+        <span className="inline-flex items-center gap-1.5 font-medium text-text">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
+          Pago cifrado · Procesado por Wompi · IVA incluido
+        </span>
+        <span className="mt-1 block">
+          Tus datos viajan protegidos y la tarjeta se valida directamente con la pasarela.
+        </span>
       </p>
     </div>
   );

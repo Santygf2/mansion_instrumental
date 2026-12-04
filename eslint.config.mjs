@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bundle generado de Godot/Web export: no es código fuente de la tienda.
+    "public/studio-run/**",
   ]),
 ]);
 

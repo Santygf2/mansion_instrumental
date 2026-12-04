@@ -94,10 +94,9 @@ export function SiteFooter() {
               Pagos
             </h2>
             <div className="mt-3 space-y-2">
-              <Badge tone="success">Wompi · modo prueba</Badge>
+              <Badge tone="success">Wompi · pago seguro</Badge>
               <p className="text-sm text-text-muted">
-                Pagos seguros con Wompi. Esta tienda es una demostración y no procesa cobros
-                reales.
+                Pagos cifrados y procesados por Wompi: tarjeta, Bancolombia, PSE y Google Pay.
               </p>
             </div>
           </div>

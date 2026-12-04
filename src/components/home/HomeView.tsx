@@ -252,7 +252,7 @@ export function HomeView() {
               {
                 icon: <CreditCardIcon size={22} />,
                 title: "Pago seguro",
-                text: "Wompi en modo prueba.",
+                text: "Procesado por Wompi.",
               },
               {
                 icon: <ShieldIcon size={22} />,

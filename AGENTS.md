@@ -12,9 +12,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Antes de tocar código, lee el documento de la fase más reciente:
 
-- **`docs/FASE-9-EFECTOS-VISUALES.md` — estado actual.** Atmósfera musical, flotación 3D
-  de tarjetas y parallax. Incluye decisiones que cambian el comportamiento de
-  `prefers-reduced-motion`, la arquitectura de capas de `ProductCard` y cómo verificar.
+- **`docs/FASE-10-CHECKOUT-WOMPI.md` — estado actual.** Checkout Liquid Glass, pasarela
+  Wompi (tarjeta, Bancolombia, PSE, Google Pay), factura HTML por correo, rastreo con OTP
+  de 6 dígitos y gestión logística de 7 etapas desde `/admin`.
+- **`docs/FASE-9-EFECTOS-VISUALES.md`.** Atmósfera musical, flotación 3D de tarjetas y
+  parallax. Incluye decisiones sobre `prefers-reduced-motion` y la arquitectura de capas
+  de `ProductCard`.
 - `docs/FASE-8-CIERRE.md` — cierre de fotos reales y visor 3D.
 - `docs/FASE-7-ENTREGA.md` / `docs/FASE-6-ENTREGA.md` — admin, postventa y pulido.
 - `docs/CONTRATOS.md` — contratos de datos y arquitectura base.
@@ -22,7 +25,10 @@ Antes de tocar código, lee el documento de la fase más reciente:
 Notas rápidas:
 
 - La raíz ejecutable es la carpeta `mansion_instrumental/` (puede venir anidada).
-- Los cambios de la Fase 9 están en el working tree, **sin commit**, junto con otros cambios
-  previos no confirmados. Revisa `git status` antes de asumir un árbol limpio.
+- Los cambios de la Fase 10 están en el working tree, **sin commit**, junto con otros
+  cambios previos no confirmados. Revisa `git status` antes de asumir un árbol limpio.
+- Los pedidos, códigos OTP y correos de desarrollo se guardan en `.data/` (ignorado por
+  git). Sin llaves de Wompi el checkout resuelve el pago localmente; sin Resend/SMTP los
+  correos salen por Ethereal y la respuesta incluye `previewUrl`.
 - Antes de publicar: `npm run typecheck`, `npm run lint`, `npm run build` y
   `npm run check:assets`.

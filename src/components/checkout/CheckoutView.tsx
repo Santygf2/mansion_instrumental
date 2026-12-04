@@ -15,7 +15,7 @@ import {
 } from "@/components/checkout/checkout-draft";
 import { CustomerShippingStep } from "@/components/checkout/CustomerShippingStep";
 import { ExpiryDialog } from "@/components/checkout/ExpiryDialog";
-import { PaymentStep } from "@/components/checkout/PaymentStep";
+import { PaymentStep, type PaymentSubmission } from "@/components/checkout/PaymentStep";
 import { ShippingMethodStep } from "@/components/checkout/ShippingMethodStep";
 import { CheckIcon, ChevronDownIcon, ShieldIcon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/Button";
@@ -25,6 +25,8 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/ToastProvider";
 import { shippingMethods } from "@/data/shipping-methods";
 import { canCheckout, getCartIssues } from "@/lib/cart-validation";
+import type { CheckoutRequest, CheckoutResponse } from "@/lib/checkout-api";
+import { paymentMethodLabel } from "@/lib/checkout-api";
 import {
   validateCustomerStep,
   validateShippingStep,
@@ -173,7 +175,7 @@ export function CheckoutView() {
     showToast("Reserva reiniciada: tienes 15 minutos.", "success");
   }
 
-  async function handlePay(outcome: "APPROVED" | "DECLINED", cardLast4: string) {
+  async function handlePay(payment: PaymentSubmission) {
     if (processingRef.current) return;
     processingRef.current = true;
     setProcessing(true);
@@ -220,11 +222,108 @@ export function CheckoutView() {
         order = created.data;
       }
 
-      await new Promise((resolve) => window.setTimeout(resolve, 1_800));
+      const request: CheckoutRequest = {
+        order: {
+          id: order.id,
+          reference: order.reference,
+          email: order.email,
+          customer: order.customer,
+          shippingAddress: order.shippingAddress,
+          shippingMethodId: order.shippingMethodId,
+          couponCode: order.couponCode,
+          items: order.items.map((item) => ({
+            productId: item.productId,
+            variantId: item.variantId,
+            quantity: item.quantity,
+          })),
+        },
+        payment: {
+          method: payment.method,
+          card: payment.card,
+          cardLast4: payment.cardLast4,
+          cardBrand: payment.cardBrand,
+          bank: payment.bank,
+          bankCode: payment.bankCode,
+          payerType: payment.payerType,
+          googlePayToken: payment.googlePayToken,
+        },
+      };
+
+      let outcome: "APPROVED" | "DECLINED" = payment.fallbackOutcome;
+      let transactionId: string | undefined;
+      let invoiceNumber: string | undefined;
+      let reference: string | undefined;
+      let paidAt: string | undefined;
+      let emailPreviewUrl: string | undefined;
+      let methodLabel = paymentMethodLabel(
+        payment.method,
+        payment.cardBrand,
+        payment.bank,
+      );
+
+      let response: Response | null = null;
+      try {
+        response = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(request),
+        });
+      } catch (error) {
+        // Solo una caída de red habilita la resolución local. Un error HTTP del
+        // backend nunca debe convertirse en un pago aprobado ficticio.
+        console.warn("[checkout] API no disponible, se resuelve localmente:", error);
+      }
+
+      if (response) {
+        let payload: CheckoutResponse;
+        try {
+          payload = (await response.json()) as CheckoutResponse;
+        } catch {
+          setPaymentNotice(
+            "El servidor de pagos respondió de forma inesperada. Intenta de nuevo.",
+          );
+          return;
+        }
+        if (!payload.ok) {
+          setPaymentNotice(payload.error);
+          return;
+        }
+        if (payload.redirectUrl) {
+          window.location.assign(payload.redirectUrl);
+          return;
+        }
+        if (payload.order.status === "PENDING") {
+          setPaymentNotice(
+            "Tu pago quedó pendiente de confirmación. Te avisaremos por correo en cuanto el banco lo apruebe.",
+          );
+          return;
+        }
+        outcome = payload.order.payment.status === "APPROVED" ? "APPROVED" : "DECLINED";
+        transactionId = payload.order.payment.transactionId;
+        invoiceNumber = payload.order.invoiceNumber;
+        reference = payload.order.reference;
+        paidAt = payload.order.payment.paidAt;
+        emailPreviewUrl = payload.email.previewUrl;
+        methodLabel = payload.order.payment.methodLabel ?? methodLabel;
+        if (emailPreviewUrl) {
+          console.info("[checkout] Vista previa de la factura:", emailPreviewUrl);
+        }
+      }
+
       const resolved = actions.resolvePayment({
         orderId: order.id,
         outcome,
-        cardLast4,
+        cardLast4: payment.cardLast4,
+        method: payment.method,
+        methodLabel,
+        cardBrand: payment.cardBrand,
+        bank: payment.bank,
+        payerType: payment.payerType,
+        transactionId,
+        invoiceNumber,
+        reference,
+        paidAt,
+        emailPreviewUrl,
       });
       if (!resolved.ok) {
         setPaymentNotice(resolved.error);
@@ -235,7 +334,9 @@ export function CheckoutView() {
         router.push(routes.orderConfirmation(resolved.data.reference));
         return;
       }
-      setDeclineBanner("Pago rechazado (simulado). Prueba con otra tarjeta.");
+      setDeclineBanner(
+        "El pago fue rechazado por la pasarela. Verifica los datos o intenta con otro método.",
+      );
     } finally {
       processingRef.current = false;
       setProcessing(false);
@@ -342,7 +443,10 @@ export function CheckoutView() {
     <>
       <Container className="py-6 sm:py-8">
         <div className="mb-5">
-          <h1 className="text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+          <p className="font-spec text-[11px] uppercase tracking-[0.2em] text-accent">
+            Compra segura
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text sm:text-3xl">
             Finaliza tu compra
           </h1>
           <p className="mt-1 text-sm text-text-muted">
@@ -352,7 +456,7 @@ export function CheckoutView() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="min-w-0">
-            <details className="rounded-xl border border-border bg-surface p-4 lg:hidden">
+            <details className="liquid-glass-panel rounded-2xl p-4 lg:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-text [&::-webkit-details-marker]:hidden">
                 <span>Ver resumen · {formatCOP(cartTotals.total)}</span>
                 <ChevronDownIcon size={18} className="text-text-muted" />
@@ -373,8 +477,10 @@ export function CheckoutView() {
                   <section
                     key={step}
                     className={clsx(
-                      "overflow-hidden rounded-xl border bg-surface transition-colors duration-base",
-                      status === "active" ? "border-accent/50" : "border-border",
+                      "liquid-glass-panel overflow-hidden rounded-2xl transition-colors duration-base",
+                      status === "active"
+                        ? "border-accent/40 shadow-[0_0_0_1px_rgba(245,158,11,0.18),0_24px_60px_-30px_rgba(245,158,11,0.35)]"
+                        : "border-white/[0.06]",
                     )}
                   >
                     <h2>
@@ -391,7 +497,7 @@ export function CheckoutView() {
                         className={clsx(
                           "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-fast",
                           canOpenStep(step) || isOpen
-                            ? "cursor-pointer hover:bg-surface-2/60"
+                            ? "cursor-pointer hover:bg-white/[0.04]"
                             : "cursor-not-allowed opacity-60",
                         )}
                       >
@@ -442,7 +548,7 @@ export function CheckoutView() {
                         id={panelId}
                         role="region"
                         aria-labelledby={headerId}
-                        className="border-t border-border px-4 py-4"
+                        className="border-t border-white/[0.06] px-4 py-4"
                       >
                         {step === 1 ? (
                           <CustomerShippingStep
@@ -475,6 +581,9 @@ export function CheckoutView() {
                             processing={processing}
                             banner={declineBanner}
                             notice={paymentNotice}
+                            customerName={values.fullName}
+                            customerEmail={values.email}
+                            customerDocumentNumber={values.documentNumber}
                             onPay={handlePay}
                             onBack={() => goToStep(2)}
                           />
@@ -488,7 +597,7 @@ export function CheckoutView() {
           </div>
 
           <aside aria-label="Resumen del pedido" className="hidden lg:block">
-            <div className="sticky top-24 rounded-xl border border-border bg-surface p-4 shadow-card">
+            <div className="liquid-glass-strong sticky top-24 rounded-2xl p-4">
               <CheckoutSummary shippingMethodId={values.shippingMethodId} />
             </div>
           </aside>

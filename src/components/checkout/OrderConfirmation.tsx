@@ -12,6 +12,12 @@ import { shippingMethods } from "@/data/shipping-methods";
 import { formatCOP } from "@/lib/format";
 import { placeholderImage } from "@/lib/placeholder-image";
 import { routes } from "@/lib/routes";
+import {
+  PAYMENT_METHOD_LABELS,
+  formatLongDate,
+  getDeliveryWindow,
+  getEstimatedDelivery,
+} from "@/lib/tracking";
 import { useStore } from "@/store/useStore";
 import type { Order } from "@/types";
 
@@ -67,7 +73,7 @@ function StatusHeader({ order }: { order: Order }) {
   const description = paid
     ? "Recibimos tu pago correctamente y ya estamos preparando tu pedido."
     : declined
-      ? "La pasarela simulada rechazó el pago. Puedes volver al checkout e intentarlo con otra tarjeta."
+      ? "La pasarela de pago rechazó la transacción. Puedes volver al checkout e intentarlo con otro medio de pago."
       : "Tu pago está en proceso de confirmación. Te avisaremos por correo cuando se apruebe.";
 
   return (
@@ -105,9 +111,19 @@ function StatusHeader({ order }: { order: Order }) {
         </p>
       ) : null}
       <p className="mt-3 text-sm text-text">
-        Te enviamos el comprobante a{" "}
-        <span className="font-medium text-accent">{order.email}</span> (simulado).
+        Enviamos tu factura y el código de rastreo a{" "}
+        <span className="font-medium text-accent">{order.email}</span>.
       </p>
+      {order.emailPreviewUrl ? (
+        <a
+          href={order.emailPreviewUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-flex text-xs font-medium text-info underline-offset-4 hover:underline"
+        >
+          Abrir la vista previa del correo enviado
+        </a>
+      ) : null}
     </div>
   );
 }
@@ -268,23 +284,29 @@ export function OrderConfirmation({ reference }: { reference: string }) {
 
           <h2 className="mt-5 flex items-center gap-2 text-base font-semibold text-text">
             <TruckIcon size={18} className="text-accent" />
-            Pago (Wompi Sandbox)
+            Pago con Wompi
           </h2>
           <dl className="mt-2">
             <InfoRow
               label="Estado"
               value={
-                order.status === "PAID"
+                order.payment.status === "APPROVED"
                   ? "Aprobado"
-                  : order.status === "DECLINED"
+                  : order.payment.status === "DECLINED"
                     ? "Rechazado"
                     : "Pendiente"
               }
             />
             <InfoRow
-              label="Tarjeta"
-              value={order.payment.cardLast4 ? `•••• ${order.payment.cardLast4}` : "—"}
+              label="Método"
+              value={
+                order.payment.methodLabel ??
+                PAYMENT_METHOD_LABELS[order.payment.method]
+              }
             />
+            {order.payment.cardLast4 ? (
+              <InfoRow label="Tarjeta" value={`•••• ${order.payment.cardLast4}`} />
+            ) : null}
             <InfoRow
               label="Transacción"
               value={order.payment.transactionId || "—"}
@@ -293,6 +315,13 @@ export function OrderConfirmation({ reference }: { reference: string }) {
               <InfoRow
                 label="Pagado el"
                 value={new Date(order.payment.paidAt).toLocaleString("es-CO")}
+              />
+            ) : null}
+            <InfoRow label="Código de rastreo" value={order.reference} />
+            {isPaid ? (
+              <InfoRow
+                label="Entrega estimada"
+                value={`${formatLongDate(getEstimatedDelivery(order))} · ${getDeliveryWindow(order)}`}
               />
             ) : null}
           </dl>

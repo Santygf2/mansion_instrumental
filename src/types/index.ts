@@ -140,6 +140,38 @@ export interface ShippingMethod {
 
 export type OrderStatus = "PENDING" | "PAID" | "DECLINED" | "SHIPPED" | "DELIVERED";
 
+/** Métodos habilitados en la pasarela Wompi. */
+export type PaymentMethod = "CARD" | "BANCOLOMBIA" | "PSE" | "GOOGLE_PAY";
+
+export type PaymentProvider = "WOMPI";
+
+export type PaymentStatus = "APPROVED" | "DECLINED" | "PENDING";
+
+export type PsePersonType = "NATURAL" | "JURIDICA";
+
+/**
+ * Estado logístico visible en el rastreador. Es independiente del estado
+ * contable del pedido (`OrderStatus`): un pedido PAID puede estar en cualquiera
+ * de las etapas previas a la entrega.
+ */
+export type LogisticsStage =
+  | "CONFIRMED"
+  | "PACKING"
+  | "LEAVING_STORE"
+  | "AIR_TRANSIT"
+  | "CUSTOMS"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED";
+
+export interface OrderLogistics {
+  stage: LogisticsStage;
+  /** Fecha estimada de entrega en ISO 8601 (día, sin hora). */
+  estimatedDelivery?: string;
+  /** Franja horaria aproximada, por ejemplo "2:00 PM – 5:00 PM". */
+  deliveryWindow?: string;
+  updatedAt: string;
+}
+
 export interface OrderItem {
   productId: string;
   variantId: string;
@@ -178,19 +210,29 @@ export interface Order {
   total: number;
   status: OrderStatus;
   payment: {
-    provider: "WOMPI_SANDBOX";
+    provider: PaymentProvider;
     transactionId: string;
-    status: "APPROVED" | "DECLINED" | "PENDING";
-    method: "CARD";
+    status: PaymentStatus;
+    method: PaymentMethod;
+    /** Etiqueta legible del método, por ejemplo "Tarjeta Visa". */
+    methodLabel?: string;
     cardLast4: string;
+    cardBrand?: string;
+    /** Banco o entidad usada en PSE / Bancolombia. */
+    bank?: string;
+    payerType?: PsePersonType;
     paidAt?: string;
   };
+  /** Rastreo logístico de 7 hitos (independiente del estado de pago). */
+  logistics?: OrderLogistics;
   tracking?: {
     carrier: string;
     trackingNumber: string;
     shippedAt: string;
     deliveredAt?: string;
   };
+  /** Solo en el cliente: URL de vista previa del correo (Ethereal en desarrollo). */
+  emailPreviewUrl?: string;
   statusHistory: { status: OrderStatus; at: string }[];
   createdAt: string;
   updatedAt: string;

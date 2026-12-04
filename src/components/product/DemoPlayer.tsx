@@ -1,6 +1,6 @@
 "use client";
 
-// Reproductor de demo simulado con ondas deterministas y pistas limpio/efectos.
+// Reproductor de demostración con ondas deterministas y pistas limpio/efectos.
 import clsx from "clsx";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { HeadphonesIcon } from "@/components/icons";
@@ -102,7 +102,7 @@ export function DemoPlayer({ productName, slug, demoAudio }: DemoPlayerProps) {
     [slug, currentId, isEffects],
   );
 
-  // Temporizador simulado; al llegar al final se detiene y vuelve a cero.
+  // Temporizador de demostración; al llegar al final se detiene y vuelve a cero.
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {

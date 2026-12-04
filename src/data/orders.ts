@@ -200,7 +200,7 @@ function makeOrder(input: SeedOrder): Order {
     total: totals.total,
     status: input.status,
     payment: {
-      provider: "WOMPI_SANDBOX",
+      provider: "WOMPI",
       transactionId: input.transactionId,
       status: approved ? "APPROVED" : "DECLINED",
       method: "CARD",

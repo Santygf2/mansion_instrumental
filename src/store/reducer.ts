@@ -60,6 +60,8 @@ export type StoreAction =
   | { type: "ADMIN_PRODUCT_TOGGLE_ACTIVE"; productId: string; isActive: boolean }
   | { type: "ADMIN_VARIANT_UPDATE"; productId: string; variant: ProductVariant }
   | { type: "ADMIN_ORDER_SET_STATUS"; order: Order; notification: AppNotification }
+  | { type: "ADMIN_ORDER_LOGISTICS"; order: Order; notification: AppNotification }
+  | { type: "ADMIN_ORDERS_MERGE"; orders: Order[] }
   | {
       type: "ADMIN_TICKET_SET_STATUS";
       ticketId: string;
@@ -251,6 +253,35 @@ export function reducer(state: StoreState, action: StoreAction): StoreState {
         ),
         notifications: [action.notification, ...state.notifications],
       };
+
+    case "ADMIN_ORDER_LOGISTICS":
+      return {
+        ...state,
+        orders: state.orders.map((order) =>
+          order.id === action.order.id ? action.order : order,
+        ),
+        notifications: [action.notification, ...state.notifications],
+      };
+
+    case "ADMIN_ORDERS_MERGE": {
+      // El servidor es la fuente de verdad para pedidos ya sincronizados; un
+      // cambio local más reciente (sin conexión) se conserva.
+      const byReference = new Map(
+        state.orders.map((order) => [order.reference.toUpperCase(), order]),
+      );
+      for (const serverOrder of action.orders) {
+        const key = serverOrder.reference.toUpperCase();
+        const localOrder = byReference.get(key);
+        if (localOrder && localOrder.updatedAt > serverOrder.updatedAt) continue;
+        byReference.set(key, serverOrder);
+      }
+      return {
+        ...state,
+        orders: Array.from(byReference.values()).sort((a, b) =>
+          b.createdAt.localeCompare(a.createdAt),
+        ),
+      };
+    }
 
     case "ADMIN_TICKET_SET_STATUS":
       return {

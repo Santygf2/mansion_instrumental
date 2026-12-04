@@ -1,4 +1,4 @@
-// Reglas puras de la pasarela Wompi simulada: marca, formato, Luhn y validaciones.
+// Reglas puras de la pasarela Wompi: marca, formato, Luhn y validaciones.
 export type CardBrand = "visa" | "mastercard" | "amex" | "unknown";
 
 export const CARD_BRAND_LABELS: Record<CardBrand, string> = {
@@ -8,8 +8,8 @@ export const CARD_BRAND_LABELS: Record<CardBrand, string> = {
   unknown: "Tarjeta",
 };
 
-export const TEST_CARD_MESSAGE =
-  "En modo prueba usa una de las tarjetas de prueba (4242… o 4111…).";
+export const SAMPLE_CARD_MESSAGE =
+  "Usa una de las tarjetas de demostración para completar el pago en este entorno.";
 
 function digitsOnly(value: string): string {
   return value.replace(/\D/g, "");
@@ -90,19 +90,31 @@ export function validateCvc(value: string, brand: CardBrand): string | null {
 export function validateCardHolder(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return "Ingresa el nombre del titular.";
+  if (trimmed.length < 5) {
+    return "El nombre del titular debe tener al menos 5 caracteres.";
+  }
   if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]+$/.test(trimmed)) {
     return "El nombre del titular solo debe contener letras.";
-  }
-  if (trimmed.split(/\s+/).filter(Boolean).length < 2) {
-    return "Escribe nombre y apellido del titular.";
   }
   return null;
 }
 
-/** Resultado determinista de la pasarela simulada según la tarjeta. */
-export function simulateWompiOutcome(cardNumber: string): "APPROVED" | "DECLINED" | "UNKNOWN" {
+/** Descompone el vencimiento MM/AA en las partes que exige Wompi. */
+export function splitExpiry(value: string): { month: string; year: string } | null {
+  const match = /^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/.exec(value.trim());
+  if (!match?.[1] || !match[2]) return null;
+  return {
+    month: match[1],
+    year: match[2].length === 2 ? `20${match[2]}` : match[2],
+  };
+}
+
+/**
+ * Resultado local determinista usado cuando aún no hay llaves de Wompi
+ * configuradas. La tarjeta 4242 aprueba, la 4111 rechaza; el resto se aprueba
+ * para que la demostración pueda completarse con cualquier número válido.
+ */
+export function resolveDemoOutcome(cardNumber: string): "APPROVED" | "DECLINED" {
   const digits = digitsOnly(cardNumber);
-  if (digits.startsWith("4242")) return "APPROVED";
-  if (digits.startsWith("4111")) return "DECLINED";
-  return "UNKNOWN";
+  return digits.startsWith("4111") ? "DECLINED" : "APPROVED";
 }

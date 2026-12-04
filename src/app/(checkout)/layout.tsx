@@ -10,10 +10,13 @@ export default function CheckoutLayout({ children }: { children: ReactNode }) {
       <main id="contenido" tabIndex={-1} className="flex-1">
         {children}
       </main>
-      <footer className="border-t border-border bg-surface/40">
+      <footer className="border-t border-white/[0.06] bg-black/20 backdrop-blur-xl">
         <Container className="flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-text-muted">
-          <span>Mansión Instrumental · Compra segura simulada</span>
-          <span className="font-spec">Wompi Sandbox · IVA incluido</span>
+          <span>Mansión Instrumental · Compra cifrada y protegida</span>
+          <span className="inline-flex items-center gap-1.5 font-spec">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
+            Wompi · IVA incluido
+          </span>
         </Container>
       </footer>
     </>

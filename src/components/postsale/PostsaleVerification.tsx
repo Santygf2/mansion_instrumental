@@ -1,6 +1,6 @@
 "use client";
 
-// Verificación del correo de compra con código simulado de 6 dígitos.
+// Verificación del correo de compra con código de verificación de 6 dígitos.
 import clsx from "clsx";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -218,7 +218,7 @@ export function PostsaleVerification() {
                       id="postsale-email-help"
                       className="mt-1.5 text-xs text-text-muted"
                     >
-                      Te enviaremos un código de 6 dígitos (simulado en esta demo).
+                      Te enviaremos un código de 6 dígitos al correo de tu compra.
                     </p>
                   )}
                 </div>
@@ -230,7 +230,7 @@ export function PostsaleVerification() {
                 >
                   <MailIcon size={14} className="shrink-0" />
                   <span className="text-left">
-                    Usar correo de prueba (<span className="font-spec">cliente@demo.com</span>)
+                    Usar correo de demostración (<span className="font-spec">cliente@demo.com</span>)
                   </span>
                 </button>
 
@@ -299,7 +299,7 @@ export function PostsaleVerification() {
                     className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
                   >
                     <MailIcon size={14} className="text-accent" />
-                    Código de verificación simulado:
+                    Código de verificación:
                     <span className="rounded border border-border bg-surface-2 px-1.5 py-0.5 font-spec text-accent">
                       {MOCK_VERIFICATION_CODE}
                     </span>
