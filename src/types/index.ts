@@ -128,6 +128,11 @@ export interface Coupon {
   minSubtotal?: number;
   active: boolean;
   expiresAt?: string;
+  /**
+   * Categoría del catálogo sobre la que se calcula el descuento. Si se omite,
+   * el cupón aplica al subtotal completo (comportamiento histórico).
+   */
+  categorySlug?: CategorySlug;
 }
 
 export interface ShippingMethod {

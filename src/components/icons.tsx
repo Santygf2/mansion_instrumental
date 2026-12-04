@@ -352,3 +352,43 @@ export function CenterViewIcon({ size = 20, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function GamepadIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 3.6l1 4.6a2.4 2.4 0 0 1-4.2 2.1L15.5 15h-7l-2.2 2.3a2.4 2.4 0 0 1-4.2-2.1l1-4.6A4.5 4.5 0 0 1 7.5 7Z" />
+      <path d="M7 11.5h3" />
+      <path d="M8.5 10v3" />
+      <circle cx="16" cy="11" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="18" cy="13" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function PlayIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M8 5.5v13l11-6.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function PauseIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none" />
+      <rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function ExpandIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...iconBase(size)} {...props}>
+      <path d="M9 4H4v5" />
+      <path d="M15 4h5v5" />
+      <path d="M9 20H4v-5" />
+      <path d="M15 20h5v-5" />
+    </svg>
+  );
+}

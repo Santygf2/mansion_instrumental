@@ -4,17 +4,31 @@ import {
   FREE_SHIPPING_THRESHOLD,
   INSTALLMENT_MONTHLY_RATE_12,
 } from "./constants";
+import { CATEGORY_TREE } from "./categories";
 import { formatCOP } from "./format";
 import type {
   CartItem,
   CartLine,
   CartTotals,
+  CategorySlug,
   Coupon,
   Product,
   ProductVariant,
   Result,
   ShippingMethod,
 } from "@/types";
+
+export type CategorySubtotals = Partial<Record<CategorySlug, number>>;
+
+/** Suma las líneas del carrito por categoría, para cupones con alcance limitado. */
+export function getCategorySubtotals(lines: readonly CartLine[]): CategorySubtotals {
+  const totals: CategorySubtotals = {};
+  for (const line of lines) {
+    const category = line.product.categorySlug;
+    totals[category] = (totals[category] ?? 0) + line.lineTotal;
+  }
+  return totals;
+}
 
 /** Variante por defecto: la primera activa; si no hay, la primera definida. */
 export function getDefaultVariant(product: Product): ProductVariant {
@@ -43,6 +57,7 @@ export function applyCoupon(
   subtotal: number,
   coupons: Coupon[],
   nowIso: string,
+  categorySubtotals?: CategorySubtotals,
 ): Result<{ coupon: Coupon; discount: number }> {
   const normalized = code.trim().toLowerCase();
   if (!normalized) {
@@ -64,10 +79,25 @@ export function applyCoupon(
       error: `El cupón requiere una compra mínima de ${formatCOP(coupon.minSubtotal)}.`,
     };
   }
+  // Los cupones de Studio Run limitan el descuento a una categoría. Los cupones
+  // históricos no traen `categorySlug` y conservan el cálculo sobre el subtotal.
+  let discountBase = subtotal;
+  if (coupon.categorySlug !== undefined) {
+    discountBase =
+      categorySubtotals === undefined
+        ? subtotal
+        : (categorySubtotals[coupon.categorySlug] ?? 0);
+    if (discountBase <= 0) {
+      return {
+        ok: false,
+        error: `Este cupón solo aplica a productos de ${CATEGORY_TREE[coupon.categorySlug].name}.`,
+      };
+    }
+  }
   const discount =
     coupon.type === "PERCENT"
-      ? Math.round((subtotal * coupon.value) / 100)
-      : Math.min(coupon.value, subtotal);
+      ? Math.round((discountBase * coupon.value) / 100)
+      : Math.min(coupon.value, discountBase);
   return { ok: true, data: { coupon, discount } };
 }
 
@@ -105,11 +135,12 @@ export function computeCartTotals({
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  const categorySubtotals = getCategorySubtotals(lines);
   let discount = 0;
   let appliedCouponCode: string | undefined;
   let couponError: string | undefined;
   if (couponCode) {
-    const result = applyCoupon(couponCode, subtotal, coupons, nowIso);
+    const result = applyCoupon(couponCode, subtotal, coupons, nowIso, categorySubtotals);
     if (result.ok) {
       discount = Math.min(result.data.discount, subtotal);
       appliedCouponCode = result.data.coupon.code;

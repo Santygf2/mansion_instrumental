@@ -5,7 +5,13 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRightIcon, ChevronDownIcon, CloseIcon, TruckIcon } from "@/components/icons";
+import {
+  ArrowRightIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  GamepadIcon,
+  TruckIcon,
+} from "@/components/icons";
 import { routes } from "@/lib/routes";
 import type { NavItem } from "@/lib/nav";
 import { BrandMark } from "./BrandMark";
@@ -250,7 +256,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           </ul>
         </nav>
 
-        <div className="border-t border-border p-4">
+        <div className="space-y-1 border-t border-border p-4">
           <Link
             href={routes.track}
             onClick={closeMobileNav}
@@ -258,6 +264,17 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           >
             <TruckIcon size={18} />
             Rastrear Pedido
+          </Link>
+          <Link
+            href={routes.studioRun}
+            onClick={closeMobileNav}
+            className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-text-muted transition-colors duration-base ease-standard hover:bg-surface-2 hover:text-text active:bg-surface-active"
+          >
+            <GamepadIcon size={18} />
+            <span className="whitespace-nowrap">Studio Run</span>
+            <span className="ml-auto rounded-full border border-amber-300/30 bg-amber-400/10 px-2 py-0.5 font-spec text-[9px] font-semibold uppercase tracking-[0.1em] text-amber-200">
+              Juego
+            </span>
           </Link>
         </div>
       </div>

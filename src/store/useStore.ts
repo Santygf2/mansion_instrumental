@@ -6,7 +6,11 @@ import { seed } from "@/data";
 import { CHECKOUT_RESERVATION_MINUTES, COMPARE_MAX } from "@/lib/constants";
 import { normalizeEmail } from "@/lib/format";
 import { createId, nowIso } from "@/lib/id";
-import { applyCoupon as applyCouponRule, computeCartTotals } from "@/lib/pricing";
+import {
+  applyCoupon as applyCouponRule,
+  computeCartTotals,
+  getCategorySubtotals,
+} from "@/lib/pricing";
 import {
   canReview,
   isCheckoutExpired,
@@ -199,8 +203,15 @@ function createActions(
 
     applyCoupon(code) {
       const state = getState();
-      const subtotal = selectCartLines(state).reduce((sum, line) => sum + line.lineTotal, 0);
-      const result = applyCouponRule(code, subtotal, seed.coupons, nowIso());
+      const lines = selectCartLines(state);
+      const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+      const result = applyCouponRule(
+        code,
+        subtotal,
+        seed.coupons,
+        nowIso(),
+        getCategorySubtotals(lines),
+      );
       if (!result.ok) return fail(result.error);
       dispatch({ type: "COUPON_APPLY", code: result.data.coupon.code });
       return success({ code: result.data.coupon.code, discount: result.data.discount });

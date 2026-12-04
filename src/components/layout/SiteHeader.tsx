@@ -6,7 +6,7 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { HeartIcon, MenuIcon, TruckIcon } from "@/components/icons";
+import { GamepadIcon, HeartIcon, MenuIcon, TruckIcon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { brands } from "@/data/brands";
 import { getNavModel } from "@/lib/nav";
@@ -74,6 +74,24 @@ export function SiteHeader() {
               <MenuIcon size={20} className={hardwareIconClass} />
             </button>
             <HeaderSearch enableShortcut variant="capsule" />
+            <Link
+              href={routes.studioRun}
+              className={clsx(
+                hardwarePillClass,
+                "action-sweep hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-text-muted sm:h-10 lg:inline-flex",
+              )}
+            >
+              <GamepadIcon
+                size={17}
+                className={clsx(hardwareIconClass, "action-sweep-icon shrink-0")}
+              />
+              <span className="action-sweep-text whitespace-nowrap font-spec text-[10px] font-semibold uppercase tracking-[0.13em]">
+                Studio Run
+              </span>
+              <span className="whitespace-nowrap rounded-full border border-amber-300/30 bg-amber-400/10 px-1.5 py-0.5 font-spec text-[9px] font-semibold uppercase tracking-[0.1em] text-amber-200">
+                Juego
+              </span>
+            </Link>
           </div>
 
           {/* Centro: lockup con revelado luminoso. */}

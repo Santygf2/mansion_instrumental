@@ -44,6 +44,9 @@ const REQUIRED_COUPONS = [
   "BIENVENIDO5",
   "EXPIRADO20",
   "INACTIVO15",
+  "STUDIO-RARE-10",
+  "STUDIO-LEGEND-15",
+  "STUDIO-HALF-20",
 ];
 
 const REQUIRED_EMAILS = [
@@ -663,8 +666,10 @@ export function validateMockData(): string[] {
   }
 
   // ── Cupones y envíos ──────────────────────────────────────────────────────
-  if (coupons.length !== 5) {
-    errors.push(`Se esperaban 5 cupones y hay ${coupons.length}.`);
+  if (coupons.length !== REQUIRED_COUPONS.length) {
+    errors.push(
+      `Se esperaban ${REQUIRED_COUPONS.length} cupones y hay ${coupons.length}.`,
+    );
   }
   for (const code of REQUIRED_COUPONS) {
     if (!coupons.some((coupon) => coupon.code === code)) {
