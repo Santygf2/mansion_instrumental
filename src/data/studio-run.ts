@@ -1,4 +1,4 @@
-// Manifiesto tipado de "Studio Run: Guitar Flash Edition".
+// Manifiesto tipado de "Studio Run: Overdrive 3D Edition".
 //
 // Refleja 1:1 `../studio-run/data/pieces.json` y `../studio-run/data/songs.json`.
 // Cada `productSlug` está verificado contra el catálogo real de `src/data/products`
@@ -29,10 +29,12 @@ export interface StudioRunPiece {
 export interface StudioRunSong {
   readonly songId: string;
   readonly title: string;
+  readonly artist: string;
   readonly subtitle: string;
   readonly bpm: number;
   readonly bars: number;
   readonly loopDuration: number;
+  readonly genreTag: string;
   readonly unlockLevel: number;
   readonly unlockCost: number;
   readonly difficulties: readonly StudioRunDifficulty[];
@@ -40,11 +42,8 @@ export interface StudioRunSong {
   readonly starThresholds: readonly [number, number, number];
   readonly rewardPieceId: string;
   readonly color: string;
-  /** Rutas reales servidas desde `public/studio-run/audio/songs/`. */
-  readonly audio: {
-    readonly backingUrl: string;
-    readonly leadUrl: string;
-  };
+  /** Pista maestra única servida desde `public/studio-run/audio/songs/`. */
+  readonly audioUrl: string;
 }
 
 export interface StudioRunCoupon {
@@ -107,7 +106,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 1,
     productSlug: "squier-classic-vibe-60s-telecaster",
-    stemPath: "res://assets/audio/songs/lead_classic_rock.ogg",
+    stemPath: "res://assets/audio/songs/lead_basket_punk.ogg",
   },
   {
     id: "squier_tele_olympic_white",
@@ -123,7 +122,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 1,
     productSlug: "squier-classic-vibe-60s-telecaster",
-    stemPath: "res://assets/audio/songs/lead_classic_rock.ogg",
+    stemPath: "res://assets/audio/songs/lead_smoke_classic.ogg",
   },
   {
     id: "mi_primera_guitarra",
@@ -139,7 +138,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 2,
     productSlug: "mi-primera-guitarra",
-    stemPath: "res://assets/audio/songs/lead_classic_rock.ogg",
+    stemPath: "res://assets/audio/songs/lead_musica_ligera.ogg",
   },
   {
     id: "fender_strat_black",
@@ -155,7 +154,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 2,
     productSlug: "fender-player-ii-stratocaster",
-    stemPath: "res://assets/audio/songs/lead_sweet_child.ogg",
+    stemPath: "res://assets/audio/songs/lead_back_thunder.ogg",
   },
   {
     id: "fender_strat_sunburst",
@@ -171,7 +170,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 2,
     productSlug: "fender-player-ii-stratocaster",
-    stemPath: "res://assets/audio/songs/lead_sweet_child.ogg",
+    stemPath: "res://assets/audio/songs/lead_hotel_solo.ogg",
   },
   {
     id: "fender_strat_left_black",
@@ -187,7 +186,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 3,
     productSlug: "fender-player-ii-stratocaster",
-    stemPath: "res://assets/audio/songs/lead_sweet_child.ogg",
+    stemPath: "res://assets/audio/songs/lead_sweet_lead.ogg",
   },
   {
     id: "fender_tele_left_black",
@@ -203,7 +202,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 3,
     productSlug: "fender-player-ii-telecaster-left-handed",
-    stemPath: "res://assets/audio/songs/lead_thunder_riff.ogg",
+    stemPath: "res://assets/audio/songs/lead_pop_anthem.ogg",
   },
   {
     id: "fender_strat_backstage",
@@ -219,7 +218,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 4,
     productSlug: "fender-player-ii-stratocaster",
-    stemPath: "res://assets/audio/songs/lead_thunder_riff.ogg",
+    stemPath: "res://assets/audio/songs/lead_persiana_neon.ogg",
   },
   {
     id: "gibson_lp_goldtop",
@@ -235,7 +234,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 5,
     productSlug: "gibson-les-paul-standard-50s",
-    stemPath: "res://assets/audio/songs/lead_master_riffs.ogg",
+    stemPath: "res://assets/audio/songs/lead_master_metal.ogg",
   },
   {
     id: "gibson_lp_cherry",
@@ -251,7 +250,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: false,
     unlockLevel: 6,
     productSlug: "gibson-les-paul-standard-50s",
-    stemPath: "res://assets/audio/songs/lead_master_riffs.ogg",
+    stemPath: "res://assets/audio/songs/lead_iron_gallop.ogg",
   },
   {
     id: "fender_strat_stage",
@@ -267,7 +266,7 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: true,
     unlockLevel: 7,
     productSlug: "fender-player-ii-stratocaster",
-    stemPath: "res://assets/audio/songs/lead_canon_rock.ogg",
+    stemPath: "res://assets/audio/songs/lead_smells_grunge.ogg",
   },
   {
     id: "gibson_lp_stage",
@@ -283,113 +282,120 @@ export const studioRunPieces: readonly StudioRunPiece[] = [
     isStrongVolume: true,
     unlockLevel: 8,
     productSlug: "gibson-les-paul-standard-50s",
-    stemPath: "res://assets/audio/songs/lead_canon_rock.ogg",
+    stemPath: "res://assets/audio/songs/lead_canon_shred.ogg",
   },
 ];
 
-function song(
-  entry: Omit<StudioRunSong, "audio">,
-): StudioRunSong {
+function song(entry: Omit<StudioRunSong, "audioUrl">): StudioRunSong {
   return {
     ...entry,
-    audio: {
-      backingUrl: `/studio-run/audio/songs/backing_${entry.songId}.ogg`,
-      leadUrl: `/studio-run/audio/songs/lead_${entry.songId}.ogg`,
-    },
+    audioUrl: `/studio-run/audio/songs/${entry.songId}.ogg`,
   };
 }
 
-/** Las 6 canciones jugables, con sus stems reales de backing y lead. */
+/** Las 6 canciones reales de rock, con una pista maestra única por canción. */
 export const studioRunSongs: readonly StudioRunSong[] = [
   song({
-    songId: "classic_rock",
-    title: "Classic Rock Riff",
-    subtitle: "Riff pesado · A S D F",
-    bpm: 112,
-    bars: 16,
-    loopDuration: 34.285714,
+    songId: "smoke_on_the_water",
+    title: "Smoke on the Water",
+    artist: "Deep Purple",
+    subtitle: "Hard Rock · el riff más famoso del planeta",
+    bpm: 117.5,
+    bars: 0,
+    loopDuration: 65.0,
+    genreTag: "Hard Rock",
     unlockLevel: 1,
     unlockCost: 0,
-    difficulties: ["easy", "normal", "hard"],
+    difficulties: ["easy", "normal", "hard", "expert"],
     defaultDifficulty: "normal",
-    starThresholds: [16000, 34000, 58000],
+    starThresholds: [12634, 28877, 46925],
     rewardPieceId: "squier_tele_olympic_white",
-    color: "#FF2A55",
+    color: "#FF1E56",
   }),
   song({
-    songId: "hotel_arpeggio",
-    title: "Hotel Arpeggio & Solo",
-    subtitle: "Arpegios Am/Bm · sustains melódicos",
-    bpm: 80,
-    bars: 10,
-    loopDuration: 30.0,
+    songId: "back_in_black",
+    title: "Back in Black",
+    artist: "AC/DC",
+    subtitle: "Classic Rock · himno de estadio con groove perfecto",
+    bpm: 97.5,
+    bars: 0,
+    loopDuration: 65.0,
+    genreTag: "Classic Rock",
     unlockLevel: 1,
     unlockCost: 0,
-    difficulties: ["easy", "normal", "hard"],
+    difficulties: ["easy", "normal", "hard", "expert"],
     defaultDifficulty: "normal",
-    starThresholds: [14000, 30000, 52000],
+    starThresholds: [9274, 21197, 34445],
     rewardPieceId: "fender_strat_black",
-    color: "#00E676",
+    color: "#00D4FF",
   }),
   song({
     songId: "sweet_child",
-    title: "Sweet Child Lead",
-    subtitle: "Riff agudo y veloz",
-    bpm: 125,
-    bars: 16,
-    loopDuration: 30.72,
+    title: "Sweet Child O' Mine",
+    artist: "Guns N' Roses",
+    subtitle: "Glam Rock · arpegio brillante y solo eterno",
+    bpm: 84.7,
+    bars: 0,
+    loopDuration: 65.0,
+    genreTag: "Glam Rock",
     unlockLevel: 2,
     unlockCost: 300,
     difficulties: ["easy", "normal", "hard", "expert"],
     defaultDifficulty: "normal",
-    starThresholds: [22000, 46000, 78000],
+    starThresholds: [11155, 25498, 41434],
     rewardPieceId: "fender_strat_sunburst",
-    color: "#00B0FF",
+    color: "#FF8A00",
   }),
   song({
-    songId: "thunder_riff",
-    title: "Thunder Riff",
-    subtitle: "Tapping rápido en cuerdas altas",
-    bpm: 134,
-    bars: 16,
-    loopDuration: 28.656716,
+    songId: "hotel_california",
+    title: "Hotel California",
+    artist: "Eagles",
+    subtitle: "Rock Solo · arpegios, twin guitars y sustain",
+    bpm: 74.0,
+    bars: 0,
+    loopDuration: 65.0,
+    genreTag: "Rock Solo",
+    unlockLevel: 3,
+    unlockCost: 600,
+    difficulties: ["easy", "normal", "hard", "expert"],
+    defaultDifficulty: "normal",
+    starThresholds: [12970, 29645, 48173],
+    rewardPieceId: "fender_strat_left_black",
+    color: "#FFE600",
+  }),
+  song({
+    songId: "master_of_puppets",
+    title: "Master of Puppets",
+    artist: "Metallica",
+    subtitle: "Thrash Metal · palm-mute demoledor a toda velocidad",
+    bpm: 212.0,
+    bars: 0,
+    loopDuration: 65.0,
+    genreTag: "Thrash Metal",
     unlockLevel: 4,
-    unlockCost: 800,
-    difficulties: ["normal", "hard", "expert"],
+    unlockCost: 900,
+    difficulties: ["easy", "normal", "hard", "expert"],
     defaultDifficulty: "normal",
-    starThresholds: [26000, 54000, 92000],
-    rewardPieceId: "fender_tele_left_black",
-    color: "#FFD600",
-  }),
-  song({
-    songId: "master_riffs",
-    title: "Master of Riffs",
-    subtitle: "Metal rápido · palm-mute y power chords",
-    bpm: 145,
-    bars: 16,
-    loopDuration: 26.482759,
-    unlockLevel: 6,
-    unlockCost: 1500,
-    difficulties: ["normal", "hard", "expert"],
-    defaultDifficulty: "normal",
-    starThresholds: [30000, 62000, 106000],
+    starThresholds: [13104, 29952, 48672],
     rewardPieceId: "gibson_lp_goldtop",
-    color: "#A855F7",
+    color: "#B026FF",
   }),
   song({
-    songId: "canon_rock",
-    title: "Canon Rock Shred",
-    subtitle: "Progresión neoclásica acelerada",
-    bpm: 130,
-    bars: 16,
-    loopDuration: 29.538462,
-    unlockLevel: 8,
-    unlockCost: 2500,
-    difficulties: ["normal", "hard", "expert"],
+    songId: "through_the_fire",
+    title: "Through the Fire and Flames",
+    artist: "DragonForce",
+    subtitle: "Speed Metal · la prueba definitiva de velocidad",
+    bpm: 200.0,
+    bars: 0,
+    loopDuration: 65.0,
+    genreTag: "Speed Metal",
+    unlockLevel: 5,
+    unlockCost: 1200,
+    difficulties: ["easy", "normal", "hard", "expert"],
     defaultDifficulty: "normal",
-    starThresholds: [28000, 58000, 98000],
-    rewardPieceId: "gibson_lp_cherry",
-    color: "#00E5FF",
+    starThresholds: [13104, 29952, 48672],
+    rewardPieceId: "fender_strat_stage",
+    color: "#FF3D00",
   }),
 ];
 

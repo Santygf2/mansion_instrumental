@@ -5,7 +5,9 @@
 // El juego corre en el mismo origen que la tienda. Solo se aceptan mensajes
 // cuyo `event.origin` coincide con el origen actual y cuyo `event.source` es
 // exactamente el iframe del juego. Los payloads se validan con type guards.
-import clsx from "clsx";
+//
+// Presentación: gabinete arcade panorámico 16:9 (Widescreen) con marco oscuro
+// y acentos neón/ámbar, pensado para jugar como en una pantalla grande.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -96,6 +98,7 @@ export function StudioRunViewport() {
   const [codeCopied, setCodeCopied] = useState(false);
   const [shareInfo, setShareInfo] = useState<ShareInfo | null>(null);
   const [shareStatus, setShareStatus] = useState<ShareStatus>("idle");
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const shareReplayUrl = useCallback(async (url: string) => {
     if (typeof navigator.share === "function") {
@@ -152,7 +155,12 @@ export function StudioRunViewport() {
   }, [router, shareReplayUrl]);
 
   useEffect(() => {
+    function syncFullscreen() {
+      setIsFullscreen(document.fullscreenElement === iframeRef.current);
+    }
+    document.addEventListener("fullscreenchange", syncFullscreen);
     return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
       if (copiedTimerRef.current !== null) {
         window.clearTimeout(copiedTimerRef.current);
       }
@@ -180,7 +188,11 @@ export function StudioRunViewport() {
     const frame = iframeRef.current;
     if (!frame) return;
     try {
-      await frame.requestFullscreen();
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await frame.requestFullscreen();
+      }
     } catch {
       // Navegadores que bloquean fullscreen fuera de un gesto: se ignora.
     }
@@ -200,40 +212,51 @@ export function StudioRunViewport() {
   const couponNotice = couponCode ? getStudioRunCoupon(couponCode) : undefined;
 
   return (
-    <section className="mx-auto max-w-5xl" aria-labelledby="studio-run-title">
-      <header className="mb-6 text-center">
-        <p className="font-spec text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-          Guitar Flash Edition · Bonus de tienda
-        </p>
-        <h1
-          id="studio-run-title"
-          className="mt-2 font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl"
-        >
-          Studio Run
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-text-muted">
-          Toca los riffs con A S D F (o toca la pantalla en móvil). Completa runs,
-          desbloquea guitarras del catálogo y gana cupones reales para la tienda.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <Badge tone="accent">Juego rítmico</Badge>
-          <Badge tone="neutral">6 canciones</Badge>
-          <Badge tone="info">3 cupones desbloqueables</Badge>
+    <section className="mx-auto w-full max-w-7xl" aria-labelledby="studio-run-title">
+      <header className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-spec text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-300">
+            Overdrive 3D Edition · Bonus de tienda
+          </p>
+          <h1
+            id="studio-run-title"
+            className="mt-1 font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl"
+          >
+            Studio Run
+          </h1>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-text-muted sm:text-sm">
+            Sesión arcade en pantalla grande: toca los riffs, enciende el
+            Overdrive y canjea cupones reales de Mansión Instrumental.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="accent" className="uppercase tracking-[0.08em]">
+            6 himnos del rock
+          </Badge>
+          <Badge tone="neutral" className="uppercase tracking-[0.08em]">
+            Overdrive 3D
+          </Badge>
+          <Badge tone="info" className="uppercase tracking-[0.08em]">
+            3 cupones
+          </Badge>
         </div>
       </header>
 
-      <div className="flex flex-col items-center gap-3">
-        <div
-          className="relative aspect-[9/16] max-h-[82vh] overflow-hidden rounded-2xl border border-amber-400/25 bg-[#181B20] shadow-[0_30px_80px_-30px_rgba(245,158,11,0.35)]"
-          style={{
-            width: "min(92vw, calc(82vh * 9 / 16))",
-            height: "min(82vh, calc(92vw * 16 / 9))",
-          }}
-        >
+      <div className="relative rounded-[1.75rem] border border-amber-400/25 bg-gradient-to-b from-[#1B1F26] via-[#14171C] to-[#0C0E12] p-2 shadow-[0_0_0_1px_rgba(245,158,11,0.08),0_40px_90px_-32px_rgba(245,158,11,0.4)] sm:p-3">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-px -top-px size-24 rounded-tl-[1.75rem] border-l-2 border-t-2 border-amber-400/60"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-px -right-px size-24 rounded-br-[1.75rem] border-b-2 border-r-2 border-cyan-400/50"
+        />
+
+        <div className="relative aspect-video min-h-[540px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0B0D10] shadow-[0_0_50px_-16px_rgba(56,189,248,0.45)] lg:min-h-[620px]">
           <iframe
             ref={iframeRef}
             src="/studio-run/game/index.html"
-            title="Studio Run: Guitar Flash Edition"
+            title="Studio Run: Overdrive 3D Edition"
             className="block h-full w-full border-0 bg-[#0F1115]"
             allow="autoplay; fullscreen; gamepad"
             allowFullScreen
@@ -244,7 +267,7 @@ export function StudioRunViewport() {
             <div
               role="status"
               aria-live="polite"
-              className="absolute inset-x-3 top-3 z-10 rounded-xl border border-amber-400/45 bg-[#181B20]/[0.97] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+              className="absolute inset-x-3 top-3 z-10 rounded-xl border border-amber-400/45 bg-[#181B20]/[0.97] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:inset-x-auto sm:left-4 sm:top-4 sm:w-80"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -293,7 +316,7 @@ export function StudioRunViewport() {
             <div
               role="status"
               aria-live="polite"
-              className="absolute inset-x-3 bottom-3 z-10 rounded-xl border border-white/15 bg-[#181B20]/[0.97] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+              className="absolute inset-x-3 bottom-3 z-10 rounded-xl border border-white/15 bg-[#181B20]/[0.97] p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-96"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -340,29 +363,48 @@ export function StudioRunViewport() {
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={handleFullscreen}>
-            <ExpandIcon size={15} />
-            Pantalla completa
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleFocusGame}>
-            <GamepadIcon size={15} />
-            Enfocar juego
-          </Button>
-          <span
-            className={clsx(
-              "inline-flex items-center rounded-full border border-border bg-surface px-3 py-1.5",
-              "font-spec text-[10px] uppercase tracking-[0.12em] text-text-muted",
-            )}
-          >
-            Teclado A S D F · Táctil en móvil
-          </span>
+        <div className="mt-2 flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-spec text-[10px] uppercase tracking-[0.12em] text-text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block rounded border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-amber-200">
+                Teclado
+              </span>
+              A S D F + Espacio (Overdrive)
+            </span>
+            <span aria-hidden="true" className="hidden text-border-strong sm:inline">
+              |
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block rounded border border-cyan-400/40 bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">
+                Táctil
+              </span>
+              en móvil
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleFullscreen}
+              className="bg-amber-400 text-[#0F1115] shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-amber-300 active:bg-amber-500"
+            >
+              <ExpandIcon size={15} />
+              {isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={handleFocusGame}>
+              <GamepadIcon size={15} />
+              Enfocar juego
+            </Button>
+          </div>
         </div>
       </div>
 
-      <p className="mx-auto mt-5 max-w-2xl text-center text-xs leading-relaxed text-text-muted">
-        Si el teclado no responde, pulsa <strong className="text-text">Enfocar juego</strong>.
-        Los cupones que desbloquees se validan en el carrito y el checkout.
+      <p className="mx-auto mt-2 max-w-2xl text-center text-[11px] leading-relaxed text-text-muted">
+        Si el teclado no responde, pulsa{" "}
+        <strong className="text-text">Enfocar juego</strong> o entra en{" "}
+        <strong className="text-text">Pantalla completa</strong>. Los cupones que
+        desbloquees se validan en el carrito y el checkout.
       </p>
     </section>
   );

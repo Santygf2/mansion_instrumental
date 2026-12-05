@@ -1,7 +1,8 @@
 "use client";
 
-// Reproductor de replays: mezcla backing + lead en loop con Web Audio API,
-// cachea los stems en IndexedDB y muestra la guitarra usada con enlace a la tienda.
+// Reproductor de replays: reproduce la pista maestra única de la canción en
+// loop con Web Audio API, la cachea en IndexedDB y muestra la guitarra usada
+// con enlace a la tienda.
 import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,16 +32,6 @@ const IDLE_LEVELS: readonly number[] = Array.from(
   (_unused, index) => 0.1 + ((index * 7) % 5) * 0.035,
 );
 const pointsFormatter = new Intl.NumberFormat("es-CO");
-
-interface RawStems {
-  backing: ArrayBuffer;
-  lead: ArrayBuffer;
-}
-
-interface DecodedStems {
-  backing: AudioBuffer;
-  lead: AudioBuffer;
-}
 
 type PlayerStatus = "loading" | "ready" | "error";
 
@@ -73,9 +64,9 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
 
   const mountedRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
-  const rawStemsRef = useRef<RawStems | null>(null);
-  const loadingPromiseRef = useRef<Promise<RawStems | null> | null>(null);
-  const decodedStemsRef = useRef<DecodedStems | null>(null);
+  const rawTrackRef = useRef<ArrayBuffer | null>(null);
+  const loadingPromiseRef = useRef<Promise<ArrayBuffer | null> | null>(null);
+  const decodedTrackRef = useRef<AudioBuffer | null>(null);
   const contextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourcesRef = useRef<AudioBufferSourceNode[]>([]);
@@ -159,8 +150,8 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
     }
   }, []);
 
-  const loadRawStems = useCallback(async (): Promise<RawStems | null> => {
-    if (rawStemsRef.current) return rawStemsRef.current;
+  const loadRawTrack = useCallback(async (): Promise<ArrayBuffer | null> => {
+    if (rawTrackRef.current) return rawTrackRef.current;
     if (loadingPromiseRef.current) return loadingPromiseRef.current;
 
     const controller = new AbortController();
@@ -168,16 +159,12 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
     setStatus("loading");
     setError(null);
 
-    const promise = (async (): Promise<RawStems | null> => {
+    const promise = (async (): Promise<ArrayBuffer | null> => {
       try {
-        const [backing, lead] = await Promise.all([
-          fetchStemAudio(song.audio.backingUrl, controller.signal),
-          fetchStemAudio(song.audio.leadUrl, controller.signal),
-        ]);
-        const raw = { backing, lead };
-        rawStemsRef.current = raw;
+        const buffer = await fetchStemAudio(song.audioUrl, controller.signal);
+        rawTrackRef.current = buffer;
         if (mountedRef.current) setStatus("ready");
-        return raw;
+        return buffer;
       } catch (loadError) {
         if (controller.signal.aborted) return null;
         if (mountedRef.current) {
@@ -185,7 +172,7 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
           setError(
             loadError instanceof Error
               ? loadError.message
-              : "No pudimos descargar los stems de la canción.",
+              : "No pudimos descargar la pista maestra de la canción.",
           );
         }
         return null;
@@ -196,10 +183,10 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
 
     loadingPromiseRef.current = promise;
     return promise;
-  }, [song.audio.backingUrl, song.audio.leadUrl]);
+  }, [song.audioUrl]);
 
   const startPlayback = useCallback(async () => {
-    const raw = rawStemsRef.current ?? (await loadRawStems());
+    const raw = rawTrackRef.current ?? (await loadRawTrack());
     if (!raw || !mountedRef.current) return;
 
     const context = ensureContext();
@@ -211,19 +198,15 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
       // Si el navegador bloquea el gesto, el botón seguirá disponible.
     }
 
-    let decoded = decodedStemsRef.current;
+    let decoded = decodedTrackRef.current;
     if (!decoded) {
       try {
-        const [backing, lead] = await Promise.all([
-          context.decodeAudioData(raw.backing.slice(0)),
-          context.decodeAudioData(raw.lead.slice(0)),
-        ]);
-        decoded = { backing, lead };
-        decodedStemsRef.current = decoded;
+        decoded = await context.decodeAudioData(raw.slice(0));
+        decodedTrackRef.current = decoded;
       } catch {
         if (mountedRef.current) {
           setStatus("error");
-          setError("El navegador no pudo decodificar los stems OGG.");
+          setError("El navegador no pudo decodificar la pista OGG.");
         }
         return;
       }
@@ -234,42 +217,33 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
 
     stopSources();
 
-    const backingSource = context.createBufferSource();
-    backingSource.buffer = decoded.backing;
-    backingSource.loop = true;
-    const backingGain = context.createGain();
-    backingGain.gain.value = 0.82;
-    backingSource.connect(backingGain);
-    backingGain.connect(analyser);
+    const source = context.createBufferSource();
+    source.buffer = decoded;
+    source.loop = true;
+    const gain = context.createGain();
+    gain.gain.value = 0.9;
+    source.connect(gain);
+    gain.connect(analyser);
 
-    const leadSource = context.createBufferSource();
-    leadSource.buffer = decoded.lead;
-    leadSource.loop = true;
-    const leadGain = context.createGain();
-    leadGain.gain.value = 0.68;
-    leadSource.connect(leadGain);
-    leadGain.connect(analyser);
-
-    const duration = decoded.backing.duration;
+    const duration = decoded.duration;
     const offset = duration > 0 ? offsetRef.current % duration : 0;
     const when = context.currentTime + 0.03;
-    backingSource.start(when, offset);
-    leadSource.start(when, offset);
+    source.start(when, offset);
 
-    sourcesRef.current = [backingSource, leadSource];
+    sourcesRef.current = [source];
     startedAtRef.current = when;
     setPlaying(true);
     setStatus("ready");
     setError(null);
     startVisualizer();
-  }, [ensureContext, loadRawStems, startVisualizer, stopSources]);
+  }, [ensureContext, loadRawTrack, startVisualizer, stopSources]);
 
   const pause = useCallback(() => {
     const context = contextRef.current;
     if (context && sourcesRef.current.length > 0) {
       const elapsed =
         context.currentTime - startedAtRef.current + offsetRef.current;
-      const duration = decodedStemsRef.current?.backing.duration ?? song.loopDuration;
+      const duration = decodedTrackRef.current?.duration ?? song.loopDuration;
       offsetRef.current = duration > 0 ? Math.max(0, elapsed % duration) : 0;
     }
     stopSources();
@@ -280,7 +254,7 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
 
   useEffect(() => {
     mountedRef.current = true;
-    void loadRawStems();
+    void loadRawTrack();
 
     return () => {
       mountedRef.current = false;
@@ -294,7 +268,7 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
         void context.close().catch(() => undefined);
       }
     };
-  }, [loadRawStems, stopSources, stopVisualizer]);
+  }, [loadRawTrack, stopSources, stopVisualizer]);
 
   function handleTogglePlayback() {
     if (playing) {
@@ -305,25 +279,25 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
   }
 
   function handleRetry() {
-    rawStemsRef.current = null;
-    decodedStemsRef.current = null;
-    void loadRawStems();
+    rawTrackRef.current = null;
+    decodedTrackRef.current = null;
+    void loadRawTrack();
   }
 
   const statusMessage =
     status === "loading"
-      ? "Cargando stems y guardándolos en caché…"
+      ? "Cargando la pista maestra y guardándola en caché…"
       : status === "error"
         ? (error ?? "No pudimos preparar el audio.")
         : playing
-          ? "Reproduciendo backing + lead en loop."
-          : "Listo para reproducir. Los stems quedan en caché IndexedDB.";
+          ? "Reproduciendo la pista maestra en loop."
+          : "Listo para reproducir. La pista queda en caché IndexedDB.";
 
   return (
     <section className="mx-auto max-w-5xl" aria-labelledby="replay-title">
       <header className="mb-6">
         <p className="font-spec text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-          Replay de estudio · Guitar Flash Edition
+          Replay de estudio · Overdrive 3D Edition
         </p>
         <h1
           id="replay-title"
@@ -331,9 +305,13 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
         >
           {song.title}
         </h1>
-        <p className="mt-1 text-sm text-text-muted">{song.subtitle}</p>
+        <p className="mt-1 text-sm text-text-muted">
+          <span className="font-medium text-text">{song.artist}</span> ·{" "}
+          {song.subtitle}
+        </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Badge tone="accent">{STUDIO_RUN_DIFFICULTY_LABELS[replay.difficulty]}</Badge>
+          <Badge tone="offer">{song.genreTag}</Badge>
           <Badge tone="neutral">{song.bpm} BPM</Badge>
           <Badge tone="info">{replay.stars} de 3 estrellas</Badge>
         </div>
@@ -344,7 +322,7 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="font-spec text-[10px] uppercase tracking-[0.18em] text-text-muted">
-                Mezcla del replay
+                Pista maestra del replay
               </p>
               <div className="mt-2 flex items-center gap-3">
                 <div className="flex items-center gap-1" aria-label={`${replay.stars} de 3 estrellas`}>
@@ -410,10 +388,10 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
             >
               {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
               {status === "loading"
-                ? "Preparando stems…"
+                ? "Preparando pista…"
                 : playing
                   ? "Pausar"
-                  : "Reproducir mezcla"}
+                  : "Reproducir pista"}
             </Button>
             {status === "error" ? (
               <Button type="button" variant="outline" size="lg" onClick={handleRetry}>

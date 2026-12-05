@@ -12,13 +12,13 @@ import { Container } from "@/components/ui/Container";
 import { parseReplayToken } from "@/lib/studio-run-replay";
 
 export const metadata: Metadata = {
-  title: "Studio Run · Guitar Flash Edition | Mansión Instrumental",
+  title: "Studio Run · Overdrive 3D Edition | Mansión Instrumental",
   description:
-    "Juega Studio Run, el juego rítmico de Mansión Instrumental: toca riffs, desbloquea guitarras del catálogo y gana cupones reales. También puedes abrir y compartir replays de tus runs.",
+    "Juega Studio Run: Overdrive 3D Edition, el arcade rítmico panorámico de Mansión Instrumental: 6 himnos del rock de Deep Purple, AC/DC, Guns N' Roses, Eagles, Metallica y DragonForce, riffs con A S D F, guitarras del catálogo y cupones reales. También puedes abrir y compartir replays de tus runs.",
   openGraph: {
-    title: "Studio Run · Guitar Flash Edition",
+    title: "Studio Run · Overdrive 3D Edition",
     description:
-      "Toca riffs con A S D F, desbloquea guitarras y cupones de Mansión Instrumental.",
+      "Arcade rítmico en 16:9: toca riffs con A S D F + Espacio, desbloquea guitarras y cupones de Mansión Instrumental.",
     type: "website",
   },
 };
@@ -29,8 +29,8 @@ interface StudioRunPageProps {
 
 function StudioRunFallback() {
   return (
-    <Container className="py-10 sm:py-14">
-      <div className="mx-auto h-[min(70vh,34rem)] max-w-4xl animate-pulse rounded-2xl border border-border bg-surface" />
+    <Container className="mx-auto max-w-7xl py-3 sm:py-5">
+      <div className="mx-auto aspect-video min-h-[540px] w-full max-w-7xl animate-pulse rounded-[1.75rem] border border-border bg-surface lg:min-h-[620px]" />
     </Container>
   );
 }
@@ -52,7 +52,7 @@ async function StudioRunRoute({ searchParams }: StudioRunPageProps) {
   const parsed = hasReplay ? parseReplayToken(replayParam) : null;
 
   return (
-    <Container className="py-8 sm:py-12">
+    <Container className="mx-auto max-w-7xl py-3 sm:py-5">
       {hasReplay ? (
         parsed ? (
           <ReplayPlayer parsed={parsed} />
