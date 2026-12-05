@@ -267,6 +267,8 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           </Link>
           <Link
             href={routes.studioRun}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={closeMobileNav}
             className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-text-muted transition-colors duration-base ease-standard hover:bg-surface-2 hover:text-text active:bg-surface-active"
           >

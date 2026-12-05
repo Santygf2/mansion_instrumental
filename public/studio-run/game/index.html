@@ -78,7 +78,45 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<script>
+(function () {
+  'use strict';
+  var contexts = [];
+  var events = ['pointerdown', 'keydown', 'touchstart', 'mousedown'];
+  function resume(ctx) {
+    try { if (ctx.state !== 'running') { ctx.resume(); } } catch (e) {}
+  }
+  function track(ctx) {
+    if (ctx && contexts.indexOf(ctx) === -1) {
+      contexts.push(ctx);
+      events.forEach(function (name) {
+        window.addEventListener(name, function () { resume(ctx); }, { passive: true });
+      });
+    }
+    return ctx;
+  }
+  function unlockAll() {
+    for (var i = 0; i < contexts.length; i++) { resume(contexts[i]); }
+  }
+  function wrap(name) {
+    var Original = window[name];
+    if (!Original) { return; }
+    function Patched() { return track(Reflect.construct(Original, arguments)); }
+    Patched.prototype = Original.prototype;
+    try {
+      Object.defineProperty(window, name, { value: Patched, writable: true, configurable: true });
+    } catch (e) { window[name] = Patched; }
+  }
+  wrap('AudioContext');
+  wrap('webkitAudioContext');
+  events.forEach(function (name) {
+    window.addEventListener(name, unlockAll, { passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { unlockAll(); }
+  });
+})();
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -97,7 +135,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5846768,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5854800,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

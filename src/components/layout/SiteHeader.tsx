@@ -76,6 +76,8 @@ export function SiteHeader() {
             <HeaderSearch enableShortcut variant="capsule" />
             <Link
               href={routes.studioRun}
+              target="_blank"
+              rel="noopener noreferrer"
               className={clsx(
                 hardwarePillClass,
                 "action-sweep hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-text-muted sm:h-10 lg:inline-flex",
