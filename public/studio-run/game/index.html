@@ -78,6 +78,13 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<style>
+body { background: #03040A !important; }
+#status { background: #03040A !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#status-progress { background: #0D1224 !important; border: 2px solid #00E5FF !important; border-radius: 999px !important; height: 14px !important; width: 320px !important; box-shadow: 0 0 18px rgba(0,229,255,0.45); }
+#status-progress-inner { background: linear-gradient(90deg, #FF0055, #FFD600, #00E5FF) !important; border-radius: 999px !important; }
+#status::before { content: 'STUDIO RUN · OVERDRIVE 3D'; color: #FFD600; font-family: system-ui, sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 3px; margin-bottom: 18px; text-shadow: 0 0 16px rgba(255,214,0,0.6); }
+</style>
 <script>
 (function () {
   'use strict';
@@ -135,7 +142,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":39292480,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4944096,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
