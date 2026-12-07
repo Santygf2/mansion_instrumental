@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Studio Run · Overdrive 3D",
     description:
-      "Arcade rítmico a pantalla completa: toca riffs con A S D F + Espacio, desbloquea guitarras y cupones de Mansión Instrumental.",
+      "Arcade rítmico a pantalla completa: toca riffs con A S J K + Espacio, desbloquea guitarras y cupones de Mansión Instrumental.",
     type: "website",
   },
 };

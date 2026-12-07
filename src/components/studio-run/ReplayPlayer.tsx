@@ -436,13 +436,15 @@ export function ReplayPlayer({ parsed }: { parsed: ParsedStudioRunReplay }) {
                 </Badge>
               </div>
             </div>
-            <Link
-              href={routes.product(piece.productSlug)}
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent transition-colors duration-fast hover:text-accent-hover"
-            >
-              Ver en tienda
-              <ArrowRightIcon size={14} />
-            </Link>
+            {piece.productSlug ? (
+              <Link
+                href={routes.product(piece.productSlug)}
+                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent transition-colors duration-fast hover:text-accent-hover"
+              >
+                Ver en tienda
+                <ArrowRightIcon size={14} />
+              </Link>
+            ) : null}
           </div>
 
           <div className="mt-auto border-t border-border pt-4">

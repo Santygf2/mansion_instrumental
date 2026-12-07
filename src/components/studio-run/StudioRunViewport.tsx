@@ -315,7 +315,7 @@ export function StudioRunViewport() {
       >
         <iframe
           ref={iframeRef}
-          src="/studio-run/game/index.html"
+          src="/studio-run/game/index.html?v=20261207"
           title="Studio Run: Overdrive 3D"
           className="block h-full w-full border-0 bg-[#060812]"
           allow="autoplay; fullscreen; gamepad"
@@ -422,7 +422,7 @@ export function StudioRunViewport() {
         <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 font-spec text-[10px] uppercase tracking-[0.12em] text-text-muted backdrop-blur-md">
           <span className="inline-flex items-center gap-1.5">
             <GamepadIcon size={13} />
-            A S D F + Espacio (Overdrive) · Táctil en móvil
+            A S J K + Espacio (Overdrive) · Táctil en móvil
           </span>
         </div>
       </div>
